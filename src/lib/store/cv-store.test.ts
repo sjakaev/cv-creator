@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultCVData, emptyDrafts, migrateCVState, useCVStore } from './cv-store';
+import { defaultCoverLetter, defaultCVData, emptyDrafts, migrateCVState, useCVStore } from './cv-store';
 
 describe('cv-store', () => {
   it('migrates v0 full dates to month values', () => {
@@ -65,5 +65,22 @@ describe('cv-store', () => {
 
     store.resetCV();
     expect(useCVStore.getState().template).toBe('modern');
+  });
+
+  it('edits the cover letter, keeps it on import without one and resets it', () => {
+    const store = useCVStore.getState();
+    store.updateCoverLetter({ companyName: 'Globex' });
+    expect(useCVStore.getState().coverLetter).toEqual({ ...defaultCoverLetter, companyName: 'Globex' });
+
+    store.importCV(defaultCVData);
+    expect(useCVStore.getState().coverLetter.companyName).toBe('Globex');
+
+    store.importCV(defaultCVData, undefined, { ...defaultCoverLetter, companyName: 'Initech' });
+    expect(useCVStore.getState().coverLetter.companyName).toBe('Initech');
+
+    store.setDocumentKind('letter');
+    store.resetCV();
+    expect(useCVStore.getState().coverLetter).toEqual(defaultCoverLetter);
+    expect(useCVStore.getState().documentKind).toBe('letter');
   });
 });

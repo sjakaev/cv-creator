@@ -121,8 +121,13 @@ export function parseInline(text: string): InlineSegment[] {
   return segments;
 }
 
-/** e.g. "john_smith_cv_2026-01-02.pdf" */
-export function buildFilename(data: CVData, extension: string, now = new Date()): string {
+/** e.g. "john_smith_cv_2026-01-02.pdf" or "john_smith_cover_letter_2026-01-02.pdf" */
+export function buildFilename(
+  data: CVData,
+  extension: string,
+  now = new Date(),
+  kind: 'cv' | 'cover_letter' = 'cv',
+): string {
   const name = [data.personalInfo.firstName, data.personalInfo.lastName]
     .map((s) => s?.trim())
     .filter(Boolean)
@@ -130,5 +135,10 @@ export function buildFilename(data: CVData, extension: string, now = new Date())
     .replace(/[^\p{L}\p{N}_-]+/gu, '_')
     .toLowerCase();
   const date = now.toISOString().slice(0, 10);
-  return `${name || 'resume'}_cv_${date}.${extension}`;
+  return `${name || 'resume'}_${kind}_${date}.${extension}`;
+}
+
+/** Letter date line, e.g. "December 4, 2026". */
+export function formatLetterDate(date: Date): string {
+  return new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).format(date);
 }

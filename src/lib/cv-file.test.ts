@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CVImportError, parseCVFile, serializeCV } from './cv-file';
-import { defaultCVData } from './store/cv-store';
+import { defaultCoverLetter, defaultCVData } from './store/cv-store';
 
 describe('serializeCV / parseCVFile', () => {
   it('round-trips the exported file', () => {
@@ -52,9 +52,20 @@ describe('serializeCV / parseCVFile', () => {
   });
 
   it('restores a known template and ignores unknown ones', () => {
-    expect(parseCVFile(serializeCV(defaultCVData, 'modern')).template).toBe('modern');
+    expect(parseCVFile(serializeCV(defaultCVData, { template: 'modern' })).template).toBe('modern');
     const unknown = JSON.stringify({ app: 'cv-creator', version: 1, template: 'fancy', data: defaultCVData });
     expect(parseCVFile(unknown).template).toBeUndefined();
     expect(parseCVFile(JSON.stringify(defaultCVData)).template).toBeUndefined();
+  });
+
+  it('round-trips the cover letter and stays compatible with files that have none', () => {
+    const file = serializeCV(defaultCVData, { coverLetter: defaultCoverLetter });
+    expect(parseCVFile(file).coverLetter).toEqual(defaultCoverLetter);
+    expect(parseCVFile(serializeCV(defaultCVData)).coverLetter).toBeUndefined();
+
+    const partial = JSON.stringify({ data: defaultCVData, coverLetter: { body: 'Hello', closing: 5 } });
+    expect(parseCVFile(partial).coverLetter).toEqual({
+      companyName: '', jobTitle: '', recipientName: '', greeting: '', body: 'Hello', closing: '',
+    });
   });
 });

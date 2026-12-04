@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { CVData, Drafts, PersonalInfo, WorkExperience, Education, Certificate, Language } from '../types/cv';
+import type { CoverLetter, CVData, DocumentKind, Drafts, PersonalInfo, WorkExperience, Education, Certificate, Language } from '../types/cv';
 import { PRESENT, toMonthValue } from '../cv-format';
 import { generateId } from '../utils';
 import { DEFAULT_TEMPLATE, type TemplateId } from '../templates';
@@ -96,6 +96,25 @@ export const defaultCVData: CVData = {
   ]
 };
 
+// Sample cover letter shown on first visit and after reset
+export const defaultCoverLetter: CoverLetter = {
+  companyName: 'Acme Corp',
+  jobTitle: 'Senior Frontend Engineer',
+  recipientName: 'Jane Doe',
+  greeting: 'Dear Ms. Doe,',
+  body: "I'm excited to apply for the Senior Frontend Engineer role at Acme Corp. Over the past 8 years I've built and scaled React applications used by hundreds of thousands of people, and I'd love to bring that experience to your product team.\n\nAt Tech Solutions Inc., I led a team of five engineers through a redesign of our flagship product that **increased user engagement by 30%**, and introduced CI/CD pipelines that cut deployment time by 40%. I care about fast, accessible interfaces and about the developer experience behind them.\n\nI'd welcome the chance to discuss how I can help Acme Corp ship faster and with confidence. Thank you for your time and consideration.",
+  closing: 'Sincerely,',
+};
+
+export const emptyCoverLetter: CoverLetter = {
+  companyName: '',
+  jobTitle: '',
+  recipientName: '',
+  greeting: '',
+  body: '',
+  closing: '',
+};
+
 export const emptyDrafts: Drafts = {
   workExperience: {
     company: '',
@@ -140,15 +159,19 @@ interface CVStore {
   data: CVData;
   drafts: Drafts;
   template: TemplateId;
+  coverLetter: CoverLetter;
+  documentKind: DocumentKind;
 
   setTemplate: (template: TemplateId) => void;
+  updateCoverLetter: (letter: Partial<CoverLetter>) => void;
+  setDocumentKind: (kind: DocumentKind) => void;
 
   // Draft actions ("Add new …" forms)
   setDraft: <K extends keyof Drafts>(key: K, draft: Drafts[K]) => void;
   resetDraft: (key: keyof Drafts) => void;
 
-  // Replace the whole CV (JSON import); keeps the current template unless one is given
-  importCV: (data: CVData, template?: TemplateId) => void;
+  // Replace the whole CV (JSON import); keeps the current template / letter unless the file has them
+  importCV: (data: CVData, template?: TemplateId, coverLetter?: CoverLetter) => void;
 
   // Personal Info actions
   updatePersonalInfo: (info: Partial<PersonalInfo>) => void;
@@ -193,8 +216,16 @@ export const useCVStore = create<CVStore>()(
       data: defaultCVData,
       drafts: emptyDrafts,
       template: DEFAULT_TEMPLATE,
+      coverLetter: defaultCoverLetter,
+      documentKind: 'cv',
 
       setTemplate: (template) => set(() => ({ template })),
+
+      updateCoverLetter: (letter) => set((state) => ({
+        coverLetter: { ...state.coverLetter, ...letter }
+      })),
+
+      setDocumentKind: (documentKind) => set(() => ({ documentKind })),
 
       setDraft: (key, draft) => set((state) => ({
         drafts: { ...state.drafts, [key]: draft }
@@ -204,10 +235,11 @@ export const useCVStore = create<CVStore>()(
         drafts: { ...state.drafts, [key]: emptyDrafts[key] }
       })),
 
-      importCV: (data, template) => set((state) => ({
+      importCV: (data, template, coverLetter) => set((state) => ({
         data,
         drafts: emptyDrafts,
-        template: template ?? state.template
+        template: template ?? state.template,
+        coverLetter: coverLetter ?? state.coverLetter
       })),
 
       // Personal Info actions
@@ -404,13 +436,20 @@ export const useCVStore = create<CVStore>()(
       // Reset action
       resetCV: () => set(() => ({
         data: defaultCVData,
-        drafts: emptyDrafts
+        drafts: emptyDrafts,
+        coverLetter: defaultCoverLetter
       })),
     }),
     {
       name: 'cv-storage',
       version: 1,
-      partialize: (state) => ({ data: state.data, drafts: state.drafts, template: state.template }),
+      partialize: (state) => ({
+        data: state.data,
+        drafts: state.drafts,
+        template: state.template,
+        coverLetter: state.coverLetter,
+        documentKind: state.documentKind,
+      }),
       migrate: migrateCVState,
       // Hydrated manually after mount so server and client render the same HTML first.
       skipHydration: true,

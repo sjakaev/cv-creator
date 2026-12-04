@@ -72,3 +72,15 @@ export interface Drafts {
   education: EducationDraft;
   certificate: CertificateDraft;
 }
+
+export interface CoverLetter {
+  companyName: string;
+  jobTitle: string;
+  recipientName: string;
+  greeting: string;
+  body: string;
+  closing: string;
+}
+
+/** Which document the editor and preview are showing. */
+export type DocumentKind = 'cv' | 'letter';

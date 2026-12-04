@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { PDFViewer } from '@react-pdf/renderer';
-import { CVDocument } from './CVDocument';
+import { PdfDocument } from './CVDocument';
 import { registerFonts } from './fonts';
-import type { CVData } from '@/lib/types/cv';
+import type { CoverLetter, CVData, DocumentKind } from '@/lib/types/cv';
 import type { TemplateId } from '@/lib/templates';
 
 registerFonts();
@@ -23,13 +23,21 @@ function useDebouncedValue<T>(value: T, delay: number): T {
   return debounced;
 }
 
-const CVPreview: React.FC<{ data: CVData; template: TemplateId }> = ({ data, template }) => {
-  // Re-rendering the PDF is expensive, so don't do it on every keystroke.
-  const debouncedData = useDebouncedValue(data, RENDER_DELAY_MS);
+interface CVPreviewProps {
+  kind: DocumentKind;
+  data: CVData;
+  coverLetter: CoverLetter;
+  template: TemplateId;
+}
+
+const CVPreview: React.FC<CVPreviewProps> = ({ kind, data, coverLetter, template }) => {
+  // Re-rendering the PDF is expensive, so typing is debounced; switching document or template is instant.
+  const content = useMemo(() => ({ data, coverLetter }), [data, coverLetter]);
+  const debounced = useDebouncedValue(content, RENDER_DELAY_MS);
 
   return (
     <PDFViewer width="100%" height="100%" className="border-0">
-      <CVDocument data={debouncedData} template={template} />
+      <PdfDocument kind={kind} data={debounced.data} coverLetter={debounced.coverLetter} template={template} />
     </PDFViewer>
   );
 };

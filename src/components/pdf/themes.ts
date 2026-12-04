@@ -40,6 +40,15 @@ const base = {
   bold: { fontWeight: 700 },
   italic: { fontStyle: 'italic' },
   link: { color: '#000', textDecoration: 'none' },
+  // Cover letter
+  letterBlock: { marginTop: 24 },
+  letterDate: { marginBottom: 14 },
+  letterSubject: { fontWeight: 700, marginTop: 14, marginBottom: 14 },
+  letterGreeting: { marginBottom: 10 },
+  letterParagraph: { marginBottom: 0 },
+  letterBreak: { height: 10 },
+  letterClosing: { marginTop: 16 },
+  letterSignature: { marginTop: 6, fontWeight: 700 },
 } satisfies Record<string, Style>;
 
 export type StyleKey = keyof typeof base;

@@ -4,16 +4,23 @@ import React, { useState } from 'react';
 import { saveAs } from 'file-saver';
 import { pdf } from '@react-pdf/renderer';
 import { Download } from 'lucide-react';
-import { CVDocument } from './CVDocument';
+import { PdfDocument } from './CVDocument';
 import { registerFonts } from './fonts';
-import type { CVData } from '@/lib/types/cv';
+import type { CoverLetter, CVData, DocumentKind } from '@/lib/types/cv';
 import type { TemplateId } from '@/lib/templates';
 import { buildFilename } from '@/lib/cv-format';
 import { Button } from '@/components/ui/button';
 
 registerFonts();
 
-const PDFDownloader: React.FC<{ data: CVData; template: TemplateId }> = ({ data, template }) => {
+interface PDFDownloaderProps {
+  kind: DocumentKind;
+  data: CVData;
+  coverLetter: CoverLetter;
+  template: TemplateId;
+}
+
+const PDFDownloader: React.FC<PDFDownloaderProps> = ({ kind, data, coverLetter, template }) => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -23,8 +30,10 @@ const PDFDownloader: React.FC<{ data: CVData; template: TemplateId }> = ({ data,
     setError(null);
 
     try {
-      const blob = await pdf(<CVDocument data={data} template={template} />).toBlob();
-      saveAs(blob, buildFilename(data, 'pdf'));
+      const blob = await pdf(
+        <PdfDocument kind={kind} data={data} coverLetter={coverLetter} template={template} />,
+      ).toBlob();
+      saveAs(blob, buildFilename(data, 'pdf', new Date(), kind === 'letter' ? 'cover_letter' : 'cv'));
     } catch (err) {
       console.error('Error exporting to PDF:', err);
       setError('Failed to generate PDF. Please try again.');
