@@ -14,9 +14,14 @@ A resume builder that runs entirely in the browser: fill in a form, watch a live
   <img alt="CV Creator: form editor on the left, live PDF preview on the right" src="docs/screenshot-light.png">
 </picture>
 
+Three single-column templates — **Classic**, **Modern** and **Minimal** — render the same data:
+
+![Classic, Modern and Minimal templates](docs/templates.png)
+
 ## Features
 
 - **Live PDF preview** — the real PDF (not an HTML imitation) re-renders as you type, debounced to stay responsive.
+- **Three PDF templates** (Classic, Modern, Minimal), switchable instantly. All are single-column on purpose: one linear reading order is what ATS parsers and AI screeners extract most reliably — and a test renders every template to PDF and checks the extracted text order.
 - **One-click export** — the PDF is generated on demand and saved as `firstname_lastname_cv_YYYY-MM-DD.pdf`.
 - **Sections:** personal info, summary, work experience with achievements, education, skills, certificates, languages.
 - **Lightweight Markdown** in Skills and Languages: `**bold**`, `*italic*`, `- lists`.
@@ -45,7 +50,7 @@ src/
 ├── app/                    # Next.js entry (layout, page, global styles)
 ├── components/
 │   ├── form/               # Editor tabs; one form component per CV section
-│   ├── pdf/                # PDF template, live viewer, download button
+│   ├── pdf/                # Shared single-column layout + per-template themes, viewer, download
 │   ├── preview/            # Preview panel (lazy-loads PDF code client-side)
 │   ├── layout/             # Resizable editor/preview split
 │   └── ui/                 # shadcn/ui primitives
@@ -53,6 +58,7 @@ src/
     ├── store/cv-store.ts   # Zustand store, sample data, persistence & migrations
     ├── cv-format.ts        # Pure helpers: dates, contacts, Markdown parsing, filenames
     ├── cv-file.ts          # JSON export/import with validation
+    ├── templates.ts        # Template ids and names (no PDF dependency)
     └── types/cv.ts         # CV data model
 ```
 
@@ -60,7 +66,7 @@ Formatting logic lives in pure functions (`cv-format.ts`) so it is unit-tested i
 
 ## Getting started
 
-Requires Node.js 20+.
+Requires Node.js 22+.
 
 ```bash
 git clone https://github.com/sjakaev/cv-creator.git
