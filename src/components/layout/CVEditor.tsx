@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
-import { CVForm } from '@/components/form/CVForm';
+import { EditorPanel } from '@/components/form/EditorPanel';
 import { CVPreviewWithExport } from '@/components/preview/CVPreviewWithExport';
 import { useCVStore } from '@/lib/store/cv-store';
 
@@ -44,7 +44,7 @@ export function CVEditor() {
       >
         <ResizablePanel defaultSize={50} minSize={30}>
           <div className="h-full p-4 overflow-y-auto">
-            <CVForm />
+            <EditorPanel />
           </div>
         </ResizablePanel>
 

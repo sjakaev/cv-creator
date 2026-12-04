@@ -5,8 +5,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin", "cyrillic"] });
 
 export const metadata: Metadata = {
-  title: "CV Creator — build a resume and export it to PDF",
-  description: "Fill in a form, see a live PDF preview and download a clean PDF resume. Data stays in your browser.",
+  title: "CV Creator — resume & cover letter builder",
+  description: "Fill in a form, see a live PDF preview and download a clean resume and a matching cover letter. Data stays in your browser.",
 };
 
 export const viewport: Viewport = {
