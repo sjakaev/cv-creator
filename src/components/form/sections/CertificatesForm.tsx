@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useCVStore } from '@/lib/store/cv-store';
+import type { CertificateDraft } from '@/lib/types/cv';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -12,12 +13,11 @@ export function CertificatesForm() {
   const { data, addCertificate, updateCertificate, removeCertificate } = useCVStore();
   const { certificates } = data;
   
-  const [newCertificate, setNewCertificate] = useState({
-    name: '',
-    issuer: '',
-    date: '',
-    url: ''
-  });
+  // Draft lives in the persisted store, so it survives reloads and tab switches.
+  const newCertificate = useCVStore((state) => state.drafts.certificate);
+  const setDraft = useCVStore((state) => state.setDraft);
+  const resetDraft = useCVStore((state) => state.resetDraft);
+  const setNewCertificate = (draft: CertificateDraft) => setDraft('certificate', draft);
   
   const [errors, setErrors] = useState({
     name: '',
@@ -68,12 +68,7 @@ export function CertificatesForm() {
     addCertificate(newCertificate);
     
     // Reset form
-    setNewCertificate({
-      name: '',
-      issuer: '',
-      date: '',
-      url: ''
-    });
+    resetDraft('certificate');
   };
 
   const handleCertificateChange = (id: string, field: string, value: string) => {

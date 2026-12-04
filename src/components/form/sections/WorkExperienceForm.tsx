@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useCVStore } from '@/lib/store/cv-store';
+import type { WorkExperienceDraft } from '@/lib/types/cv';
 import { PRESENT } from '@/lib/cv-format';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -15,16 +16,11 @@ export function WorkExperienceForm() {
   const { data, addWorkExperience, updateWorkExperience, removeWorkExperience, addAchievement, updateAchievement, removeAchievement } = useCVStore();
   const { workExperience } = data;
 
-  const [newExperience, setNewExperience] = useState({
-    company: '',
-    companyDescription: '',
-    position: '',
-    startDate: '',
-    endDate: '',
-    location: '',
-    isCurrent: false,
-    achievements: ['']
-  });
+  // Draft lives in the persisted store, so it survives reloads and tab switches.
+  const newExperience = useCVStore((state) => state.drafts.workExperience);
+  const setDraft = useCVStore((state) => state.setDraft);
+  const resetDraft = useCVStore((state) => state.resetDraft);
+  const setNewExperience = (draft: WorkExperienceDraft) => setDraft('workExperience', draft);
 
   const [errors, setErrors] = useState({
     company: '',
@@ -133,16 +129,7 @@ export function WorkExperienceForm() {
     });
 
     // Reset form
-    setNewExperience({
-      company: '',
-      companyDescription: '',
-      position: '',
-      startDate: '',
-      endDate: '',
-      location: '',
-      isCurrent: false,
-      achievements: ['']
-    });
+    resetDraft('workExperience');
   };
 
   const handleExperienceChange = (id: string, field: string, value: string) => {

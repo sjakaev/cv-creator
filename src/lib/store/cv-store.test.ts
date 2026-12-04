@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultCVData, migrateCVState, useCVStore } from './cv-store';
+import { defaultCVData, emptyDrafts, migrateCVState, useCVStore } from './cv-store';
 
 describe('cv-store', () => {
   it('migrates v0 full dates to month values', () => {
@@ -36,5 +36,21 @@ describe('cv-store', () => {
 
     store.removeWorkExperience(added.id);
     expect(useCVStore.getState().data.workExperience).toHaveLength(before);
+  });
+
+  it('keeps drafts separately and clears them on import and reset', () => {
+    const store = useCVStore.getState();
+    store.setDraft('certificate', { ...emptyDrafts.certificate, name: 'Half-filled' });
+    expect(useCVStore.getState().drafts.certificate.name).toBe('Half-filled');
+    expect(useCVStore.getState().data.certificates).toEqual(defaultCVData.certificates);
+
+    store.importCV({ ...defaultCVData, summary: 'Imported' });
+    expect(useCVStore.getState().data.summary).toBe('Imported');
+    expect(useCVStore.getState().drafts).toEqual(emptyDrafts);
+
+    store.setDraft('education', { ...emptyDrafts.education, university: 'MIT' });
+    store.resetCV();
+    expect(useCVStore.getState().drafts).toEqual(emptyDrafts);
+    expect(useCVStore.getState().data).toEqual(defaultCVData);
   });
 });
