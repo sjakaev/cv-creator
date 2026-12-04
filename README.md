@@ -21,7 +21,9 @@ A resume builder that runs entirely in the browser: fill in a form, watch a live
 - **Sections:** personal info, summary, work experience with achievements, education, skills, certificates, languages.
 - **Lightweight Markdown** in Skills and Languages: `**bold**`, `*italic*`, `- lists`.
 - **Smart contacts** — paste a LinkedIn URL or just a username, `@telegram` or a `t.me` link; links in the PDF are clickable.
-- **Auto-save** to `localStorage` with versioned migrations of saved data, plus “Reset to example”.
+- **Auto-save** to `localStorage` on every keystroke — including half-filled “Add new …” entries, which survive reloads and tab switches. Saved data is versioned and migrated.
+- **JSON backup** — export the CV to a file and import it on another device; imported files are validated and normalized.
+- **Resilient preview** — if the PDF engine fails to load, only the preview shows an error; the form and data keep working.
 - **Unicode-ready** — self-hosted Roboto fonts with Latin and Cyrillic glyphs.
 - **Light and dark themes** that follow the OS setting automatically.
 - **Resizable split view**, stacked layout on mobile.
@@ -50,6 +52,7 @@ src/
 └── lib/
     ├── store/cv-store.ts   # Zustand store, sample data, persistence & migrations
     ├── cv-format.ts        # Pure helpers: dates, contacts, Markdown parsing, filenames
+    ├── cv-file.ts          # JSON export/import with validation
     └── types/cv.ts         # CV data model
 ```
 
