@@ -1,9 +1,10 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import type { CoverLetter, CVData, DocumentKind, Drafts, PersonalInfo, WorkExperience, Education, Certificate, Language } from '../types/cv';
 import { PRESENT, toMonthValue } from '../cv-format';
 import { generateId } from '../utils';
 import { DEFAULT_TEMPLATE, type TemplateId } from '../templates';
+import { getRemoteDocumentId } from '../remote-document';
 
 // Sample CV shown on first visit and after reset
 export const defaultCVData: CVData = {
@@ -208,6 +209,9 @@ interface CVStore {
   // Reset action
   resetCV: () => void;
 }
+
+// A remote document is saved by its host application, never to this browser.
+const noopStorage: StateStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 
 // Create the store
 export const useCVStore = create<CVStore>()(
@@ -450,6 +454,7 @@ export const useCVStore = create<CVStore>()(
         coverLetter: state.coverLetter,
         documentKind: state.documentKind,
       }),
+      storage: createJSONStorage(() => (getRemoteDocumentId() ? noopStorage : localStorage)),
       migrate: migrateCVState,
       // Hydrated manually after mount so server and client render the same HTML first.
       skipHydration: true,

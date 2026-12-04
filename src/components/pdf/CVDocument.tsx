@@ -85,14 +85,14 @@ function EntryHeader({ primary, secondary, dates, location, inlineLocation, s }:
     <>
       <View style={s.row}>
         <Text style={s.title}>{primary}</Text>
-        {dates && <Text style={s.muted}>{dates}</Text>}
+        {dates ? <Text style={s.muted}>{dates}</Text> : null}
       </View>
-      {(subtitle || sideLocation) && (
+      {subtitle || sideLocation ? (
         <View style={s.row}>
           <Text style={s.subtitle}>{subtitle}</Text>
-          {sideLocation && <Text style={s.muted}>{sideLocation}</Text>}
+          {sideLocation ? <Text style={s.muted}>{sideLocation}</Text> : null}
         </View>
-      )}
+      ) : null}
     </>
   );
 }
@@ -107,8 +107,8 @@ function DocumentHeader({ info, theme }: { info: PersonalInfo; theme: PdfTheme }
 
   return (
     <View style={s.header}>
-      {fullName && <Text style={s.name}>{fullName}</Text>}
-      {info.position && <Text style={s.positionTitle}>{info.position}</Text>}
+      {fullName ? <Text style={s.name}>{fullName}</Text> : null}
+      {info.position ? <Text style={s.positionTitle}>{info.position}</Text> : null}
 
       {contactItems.length > 0 && (
         <View style={s.contactInfo}>
@@ -149,12 +149,12 @@ export function CVDocument({ data, template }: CVDocumentProps) {
       <Page size="A4" style={s.page}>
         <DocumentHeader info={personalInfo} theme={theme} />
 
-        {summary.trim() && (
+        {summary.trim() ? (
           <>
             <SectionTitle s={s}>Summary</SectionTitle>
             <Text>{summary}</Text>
           </>
-        )}
+        ) : null}
 
         {workExperience.length > 0 && (
           <>
@@ -169,7 +169,7 @@ export function CVDocument({ data, template }: CVDocumentProps) {
                   inlineLocation={theme.inlineLocation}
                   s={s}
                 />
-                {job.companyDescription && <Text style={s.description}>{job.companyDescription}</Text>}
+                {job.companyDescription ? <Text style={s.description}>{job.companyDescription}</Text> : null}
                 {job.achievements
                   .filter((a) => a.trim())
                   .map((achievement, idx) => (
@@ -200,12 +200,12 @@ export function CVDocument({ data, template }: CVDocumentProps) {
           </>
         )}
 
-        {skills.description.trim() && (
+        {skills.description.trim() ? (
           <>
             <SectionTitle s={s}>Skills</SectionTitle>
             <MarkdownBlock text={skills.description} s={s} />
           </>
-        )}
+        ) : null}
 
         {certificates.length > 0 && (
           <>
@@ -219,19 +219,19 @@ export function CVDocument({ data, template }: CVDocumentProps) {
                 ) : (
                   <Text style={s.bold}>{cert.name}</Text>
                 )}
-                {cert.issuer && <Text>, {cert.issuer}</Text>}
-                {cert.date && <Text> ({formatDate(cert.date)})</Text>}
+                {cert.issuer ? <Text>, {cert.issuer}</Text> : null}
+                {cert.date ? <Text> ({formatDate(cert.date)})</Text> : null}
               </Text>
             ))}
           </>
         )}
 
-        {languagesText.trim() && (
+        {languagesText.trim() ? (
           <>
             <SectionTitle s={s}>Languages</SectionTitle>
             <MarkdownBlock text={languagesText} s={s} />
           </>
-        )}
+        ) : null}
       </Page>
     </Document>
   );
@@ -258,8 +258,8 @@ export function CoverLetterDocument({ info, letter, template, date = new Date() 
         <View style={s.letterBlock}>
           <Text style={s.letterDate}>{formatLetterDate(date)}</Text>
 
-          {letter.recipientName.trim() && <Text>{letter.recipientName}</Text>}
-          {letter.companyName.trim() && <Text>{letter.companyName}</Text>}
+          {letter.recipientName.trim() ? <Text>{letter.recipientName}</Text> : null}
+          {letter.companyName.trim() ? <Text>{letter.companyName}</Text> : null}
 
           {letter.jobTitle.trim() ? (
             <Text style={s.letterSubject}>Re: {letter.jobTitle}</Text>
@@ -267,7 +267,7 @@ export function CoverLetterDocument({ info, letter, template, date = new Date() 
             <View style={s.letterBreak} />
           )}
 
-          {letter.greeting.trim() && <Text style={s.letterGreeting}>{letter.greeting}</Text>}
+          {letter.greeting.trim() ? <Text style={s.letterGreeting}>{letter.greeting}</Text> : null}
 
           {parseMarkdownLines(letter.body).map((line, i) => {
             if (line.type === 'break') return <View key={i} style={s.letterBreak} />;
@@ -285,8 +285,8 @@ export function CoverLetterDocument({ info, letter, template, date = new Date() 
             );
           })}
 
-          {letter.closing.trim() && <Text style={s.letterClosing}>{letter.closing}</Text>}
-          {fullName && <Text style={s.letterSignature}>{fullName}</Text>}
+          {letter.closing.trim() ? <Text style={s.letterClosing}>{letter.closing}</Text> : null}
+          {fullName ? <Text style={s.letterSignature}>{fullName}</Text> : null}
         </View>
       </Page>
     </Document>

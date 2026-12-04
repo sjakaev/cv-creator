@@ -5,15 +5,40 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/componen
 import { EditorPanel } from '@/components/form/EditorPanel';
 import { CVPreviewWithExport } from '@/components/preview/CVPreviewWithExport';
 import { useCVStore } from '@/lib/store/cv-store';
+import { getRemoteDocumentId } from '@/lib/remote-document';
+import { openRemoteDocument, startAutosave } from '@/lib/store/remote-sync';
 
 export function CVEditor() {
   const [direction, setDirection] = useState<'horizontal' | 'vertical'>('horizontal');
   const [hydrated, setHydrated] = useState(false);
 
+  const [loadError, setLoadError] = useState<string | null>(null);
+
   useEffect(() => {
-    // Load the saved CV from localStorage only after mount to avoid hydration mismatches.
-    // `persist` is missing when storage is unavailable (e.g. blocked cookies) — just use the defaults then.
-    Promise.resolve(useCVStore.persist?.rehydrate()).finally(() => setHydrated(true));
+    const remoteId = getRemoteDocumentId();
+    if (!remoteId) {
+      // Load the saved CV from localStorage only after mount to avoid hydration mismatches.
+      // `persist` is missing when storage is unavailable (e.g. blocked cookies) — just use the defaults then.
+      Promise.resolve(useCVStore.persist?.rehydrate()).finally(() => setHydrated(true));
+      return;
+    }
+
+    let cancelled = false;
+    let stopAutosave = () => {};
+    openRemoteDocument(remoteId).then(
+      () => {
+        if (cancelled) return;
+        stopAutosave = startAutosave(remoteId);
+        setHydrated(true);
+      },
+      (err) => {
+        if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Could not load the document.');
+      },
+    );
+    return () => {
+      cancelled = true;
+      stopAutosave();
+    };
   }, []);
 
   useEffect(() => {
@@ -29,8 +54,8 @@ export function CVEditor() {
 
   if (!hydrated) {
     return (
-      <div className="h-screen flex items-center justify-center text-muted-foreground">
-        Loading editor…
+      <div className="h-screen flex items-center justify-center text-muted-foreground" role={loadError ? 'alert' : undefined}>
+        {loadError ?? 'Loading editor…'}
       </div>
     );
   }

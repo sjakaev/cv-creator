@@ -6,9 +6,17 @@ import { FileDown, FileUp, RotateCcw } from 'lucide-react';
 import { useCVStore } from '@/lib/store/cv-store';
 import { buildFilename } from '@/lib/cv-format';
 import { CVImportError, MAX_IMPORT_BYTES, parseCVFile, serializeCV } from '@/lib/cv-file';
+import { useRemoteStatus, type SaveStatus } from '@/lib/remote-document';
 import { Button } from '@/components/ui/button';
 
 type Status = { type: 'success' | 'error'; message: string } | null;
+
+const SAVE_STATUS_TEXT: Record<SaveStatus, string> = {
+  saved: 'All changes saved',
+  unsaved: 'Unsaved changes…',
+  saving: 'Saving…',
+  error: 'Could not save — retrying…',
+};
 
 /** Backup controls: export the CV to a JSON file, import it back, or reset to the example. */
 export function DataActions() {
@@ -19,6 +27,7 @@ export function DataActions() {
   const resetCV = useCVStore((state) => state.resetCV);
   const fileInput = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<Status>(null);
+  const saveStatus = useRemoteStatus((state) => state.status);
 
   const handleExport = () => {
     const blob = new Blob([serializeCV(data, { template, coverLetter })], { type: 'application/json' });
@@ -70,6 +79,11 @@ export function DataActions() {
           onChange={handleFile}
         />
       </div>
+      {saveStatus && (
+        <p role="status" className={`text-sm ${saveStatus === 'error' ? 'text-destructive' : 'text-muted-foreground'}`}>
+          {SAVE_STATUS_TEXT[saveStatus]}
+        </p>
+      )}
       {status && (
         <p
           role="status"
