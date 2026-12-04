@@ -38,10 +38,11 @@
     "@types/react-dom": "^18.2.14",
     "eslint": "^8.52.0",
     "eslint-config-next": "^14.2.35",
+    "pdfjs-dist": "^6.5.438",
     "typescript": "^5.2.2",
     "vitest": "^5.1.2"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }
