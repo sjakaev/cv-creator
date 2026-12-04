@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildContactItems,
   buildFilename,
+  formatLetterDate,
   formatDate,
   formatDateRange,
   linkedinHandle,
@@ -122,5 +123,17 @@ describe('buildFilename', () => {
 
     const cyrillic = { ...defaultCVData, personalInfo: { ...defaultCVData.personalInfo, firstName: 'Иван', lastName: 'Петров' } };
     expect(buildFilename(cyrillic, 'pdf', now)).toBe('иван_петров_cv_2026-01-02.pdf');
+  });
+});
+
+describe('cover letter helpers', () => {
+  it('builds a cover letter filename', () => {
+    expect(buildFilename(defaultCVData, 'pdf', new Date('2026-01-02T10:00:00Z'), 'cover_letter')).toBe(
+      'john_smith_cover_letter_2026-01-02.pdf',
+    );
+  });
+
+  it('formats the letter date', () => {
+    expect(formatLetterDate(new Date(2026, 11, 4))).toBe('December 4, 2026');
   });
 });

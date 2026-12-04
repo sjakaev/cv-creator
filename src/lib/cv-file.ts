@@ -1,4 +1,4 @@
-import type { Certificate, CVData, Education, Language, WorkExperience } from './types/cv';
+import type { Certificate, CoverLetter, CVData, Education, Language, WorkExperience } from './types/cv';
 import { PRESENT, toMonthValue } from './cv-format';
 import { generateId } from './utils';
 import { isTemplateId, type TemplateId } from './templates';
@@ -13,15 +13,24 @@ export interface CVFile {
   exportedAt: string;
   template?: TemplateId;
   data: CVData;
+  coverLetter?: CoverLetter;
 }
 
 export interface ParsedCVFile {
   data: CVData;
   template?: TemplateId;
+  /** Absent in files exported before cover letters existed. */
+  coverLetter?: CoverLetter;
 }
 
-export function serializeCV(data: CVData, template?: TemplateId, now = new Date()): string {
-  const file: CVFile = { app: APP_ID, version: FILE_VERSION, exportedAt: now.toISOString(), template, data };
+interface SerializeOptions {
+  template?: TemplateId;
+  coverLetter?: CoverLetter;
+  now?: Date;
+}
+
+export function serializeCV(data: CVData, { template, coverLetter, now = new Date() }: SerializeOptions = {}): string {
+  const file: CVFile = { app: APP_ID, version: FILE_VERSION, exportedAt: now.toISOString(), template, data, coverLetter };
   return JSON.stringify(file, null, 2);
 }
 
@@ -59,7 +68,19 @@ export function parseCVFile(text: string): ParsedCVFile {
   }
 
   const template = isObject(json) && isTemplateId(json.template) ? json.template : undefined;
-  return { data: normalizeCV(raw, raw.personalInfo), template };
+  const coverLetter = isObject(json) && isObject(json.coverLetter) ? normalizeCoverLetter(json.coverLetter) : undefined;
+  return { data: normalizeCV(raw, raw.personalInfo), template, coverLetter };
+}
+
+function normalizeCoverLetter(l: Obj): CoverLetter {
+  return {
+    companyName: str(l.companyName),
+    jobTitle: str(l.jobTitle),
+    recipientName: str(l.recipientName),
+    greeting: str(l.greeting),
+    body: str(l.body),
+    closing: str(l.closing),
+  };
 }
 
 function normalizeCV(raw: Obj, p: Obj): CVData {
