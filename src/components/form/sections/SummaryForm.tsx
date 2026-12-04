@@ -24,7 +24,7 @@ export function SummaryForm() {
             placeholder="Experienced Frontend Developer with 6 years of expertise in building responsive web applications..."
             className="min-h-[200px]"
           />
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted-foreground">
             Write a concise summary of your professional background, skills, and career highlights.
           </p>
         </div>

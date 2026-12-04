@@ -209,9 +209,9 @@ export function EducationForm() {
                 value={newEducation.specialization}
                 onChange={handleNewEducationChange}
                 placeholder="Bachelor in Electronics and Nanoelectronics"
-                className={errors.specialization ? 'border-red-500' : ''}
+                className={errors.specialization ? 'border-destructive' : ''}
               />
-              {errors.specialization && <p className="text-red-500 text-sm">{errors.specialization}</p>}
+              {errors.specialization && <p className="text-destructive text-sm">{errors.specialization}</p>}
             </div>
 
             <div className="space-y-2 md:col-span-1">
@@ -222,9 +222,9 @@ export function EducationForm() {
                 value={newEducation.university}
                 onChange={handleNewEducationChange}
                 placeholder="Samara National Research University"
-                className={errors.university ? 'border-red-500' : ''}
+                className={errors.university ? 'border-destructive' : ''}
               />
-              {errors.university && <p className="text-red-500 text-sm">{errors.university}</p>}
+              {errors.university && <p className="text-destructive text-sm">{errors.university}</p>}
             </div>
 
             <div className="space-y-2 md:col-span-1">
@@ -235,9 +235,9 @@ export function EducationForm() {
                 name="startDate"
                 value={newEducation.startDate}
                 onChange={handleNewEducationChange}
-                className={errors.startDate ? 'border-red-500' : ''}
+                className={errors.startDate ? 'border-destructive' : ''}
               />
-              {errors.startDate && <p className="text-red-500 text-sm">{errors.startDate}</p>}
+              {errors.startDate && <p className="text-destructive text-sm">{errors.startDate}</p>}
             </div>
 
             <div className="space-y-2 md:col-span-1">
@@ -249,10 +249,10 @@ export function EducationForm() {
                   name="endDate"
                   value={newEducation.isCurrent ? '' : newEducation.endDate}
                   onChange={handleNewEducationChange}
-                  className={errors.endDate ? 'border-red-500' : ''}
+                  className={errors.endDate ? 'border-destructive' : ''}
                   disabled={newEducation.isCurrent}
                 />
-                {errors.endDate && <p className="text-red-500 text-sm">{errors.endDate}</p>}
+                {errors.endDate && <p className="text-destructive text-sm">{errors.endDate}</p>}
 
                 <div className="flex items-center space-x-2">
                   <Checkbox

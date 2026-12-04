@@ -40,7 +40,7 @@ export function CVEditor() {
       <ResizablePanelGroup
         key={direction}
         direction={direction}
-        className="w-full rounded-lg border shadow-sm bg-white"
+        className="w-full rounded-lg border shadow-sm bg-card"
       >
         <ResizablePanel defaultSize={50} minSize={30}>
           <div className="h-full p-4 overflow-y-auto">
