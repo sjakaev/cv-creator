@@ -8,11 +8,15 @@ import { EducationForm } from './sections/EducationForm';
 import { SkillsForm } from './sections/SkillsForm';
 import { CertificatesForm } from './sections/CertificatesForm';
 import { LanguagesForm } from './sections/LanguagesForm';
+import { DataActions } from './DataActions';
 
 export function CVForm() {
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold">Edit CV</h2>
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2">
+        <h2 className="text-2xl font-bold">Edit CV</h2>
+        <DataActions />
+      </div>
 
       <Tabs defaultValue="personal">
         <div className="w-full overflow-x-auto pb-2 scrollbar-hide">

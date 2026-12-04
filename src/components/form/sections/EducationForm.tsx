@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useCVStore } from '@/lib/store/cv-store';
+import type { EducationDraft } from '@/lib/types/cv';
 import { PRESENT } from '@/lib/cv-format';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -14,14 +15,11 @@ export function EducationForm() {
   const { data, addEducation, updateEducation, removeEducation } = useCVStore();
   const { education } = data;
 
-  const [newEducation, setNewEducation] = useState({
-    specialization: '',
-    university: '',
-    startDate: '',
-    endDate: '',
-    location: '',
-    isCurrent: false
-  });
+  // Draft lives in the persisted store, so it survives reloads and tab switches.
+  const newEducation = useCVStore((state) => state.drafts.education);
+  const setDraft = useCVStore((state) => state.setDraft);
+  const resetDraft = useCVStore((state) => state.resetDraft);
+  const setNewEducation = (draft: EducationDraft) => setDraft('education', draft);
 
   const [errors, setErrors] = useState({
     specialization: '',
@@ -94,14 +92,7 @@ export function EducationForm() {
     addEducation(newEducation);
 
     // Reset form
-    setNewEducation({
-      specialization: '',
-      university: '',
-      startDate: '',
-      endDate: '',
-      location: '',
-      isCurrent: false
-    });
+    resetDraft('education');
   };
 
   const handleEducationChange = (id: string, field: string, value: string) => {

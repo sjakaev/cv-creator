@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+import { CVImportError, parseCVFile, serializeCV } from './cv-file';
+import { defaultCVData } from './store/cv-store';
+
+describe('serializeCV / parseCVFile', () => {
+  it('round-trips the exported file', () => {
+    expect(parseCVFile(serializeCV(defaultCVData))).toMatchObject(defaultCVData);
+  });
+
+  it('accepts a bare CVData object without the wrapper', () => {
+    expect(parseCVFile(JSON.stringify(defaultCVData))).toMatchObject(defaultCVData);
+  });
+
+  it('rejects invalid JSON and unrelated files with a readable error', () => {
+    expect(() => parseCVFile('not json')).toThrow(CVImportError);
+    expect(() => parseCVFile('{"name":"package"}')).toThrow("doesn't look like a CV");
+    expect(() => parseCVFile('[]')).toThrow(CVImportError);
+  });
+
+  it('rejects files from a newer app version', () => {
+    const file = JSON.stringify({ app: 'cv-creator', version: 99, data: defaultCVData });
+    expect(() => parseCVFile(file)).toThrow('newer version');
+  });
+
+  it('normalizes partial and malformed data', () => {
+    const cv = parseCVFile(
+      JSON.stringify({
+        personalInfo: { firstName: 'Ann', email: 42 },
+        workExperience: [
+          { company: 'Acme', startDate: '2021-05-17', endDate: 'Present', achievements: ['Did X', null, 7] },
+          'garbage',
+        ],
+        certificates: [{ name: 'Cert', date: '2020-01-01' }],
+        unknownField: true,
+      }),
+    );
+
+    expect(cv.personalInfo).toMatchObject({ firstName: 'Ann', lastName: '', email: '' });
+    expect(cv.summary).toBe('');
+    expect(cv.skills).toEqual({ description: '' });
+    expect(cv.workExperience).toHaveLength(1);
+    expect(cv.workExperience[0]).toMatchObject({
+      company: 'Acme',
+      startDate: '2021-05',
+      endDate: 'Present',
+      isCurrent: true,
+      achievements: ['Did X'],
+    });
+    expect(cv.workExperience[0].id).toMatch(/\w+/);
+    expect(cv.certificates[0].date).toBe('2020-01');
+    expect(cv).not.toHaveProperty('unknownField');
+  });
+});

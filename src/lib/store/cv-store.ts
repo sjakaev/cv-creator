@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { CVData, PersonalInfo, WorkExperience, Education, Certificate, Language } from '../types/cv';
+import type { CVData, Drafts, PersonalInfo, WorkExperience, Education, Certificate, Language } from '../types/cv';
 import { PRESENT, toMonthValue } from '../cv-format';
 import { generateId } from '../utils';
 
@@ -95,6 +95,21 @@ export const defaultCVData: CVData = {
   ]
 };
 
+export const emptyDrafts: Drafts = {
+  workExperience: {
+    company: '',
+    companyDescription: '',
+    position: '',
+    startDate: '',
+    endDate: '',
+    location: '',
+    isCurrent: false,
+    achievements: [''],
+  },
+  education: { specialization: '', university: '', startDate: '', endDate: '', location: '', isCurrent: false },
+  certificate: { name: '', issuer: '', date: '', url: '' },
+};
+
 type DatedItem = { startDate?: string; endDate?: string; date?: string };
 
 const fixDates = <T extends DatedItem>(item: T): T => ({
@@ -122,6 +137,14 @@ export function migrateCVState(persisted: unknown, version: number) {
 
 interface CVStore {
   data: CVData;
+  drafts: Drafts;
+
+  // Draft actions ("Add new …" forms)
+  setDraft: <K extends keyof Drafts>(key: K, draft: Drafts[K]) => void;
+  resetDraft: (key: keyof Drafts) => void;
+
+  // Replace the whole CV (JSON import)
+  importCV: (data: CVData) => void;
 
   // Personal Info actions
   updatePersonalInfo: (info: Partial<PersonalInfo>) => void;
@@ -164,6 +187,20 @@ export const useCVStore = create<CVStore>()(
   persist(
     (set) => ({
       data: defaultCVData,
+      drafts: emptyDrafts,
+
+      setDraft: (key, draft) => set((state) => ({
+        drafts: { ...state.drafts, [key]: draft }
+      })),
+
+      resetDraft: (key) => set((state) => ({
+        drafts: { ...state.drafts, [key]: emptyDrafts[key] }
+      })),
+
+      importCV: (data) => set(() => ({
+        data,
+        drafts: emptyDrafts
+      })),
 
       // Personal Info actions
       updatePersonalInfo: (info) => set((state) => ({
@@ -358,13 +395,14 @@ export const useCVStore = create<CVStore>()(
 
       // Reset action
       resetCV: () => set(() => ({
-        data: defaultCVData
+        data: defaultCVData,
+        drafts: emptyDrafts
       })),
     }),
     {
       name: 'cv-storage',
       version: 1,
-      partialize: (state) => ({ data: state.data }),
+      partialize: (state) => ({ data: state.data, drafts: state.drafts }),
       migrate: migrateCVState,
       // Hydrated manually after mount so server and client render the same HTML first.
       skipHydration: true,

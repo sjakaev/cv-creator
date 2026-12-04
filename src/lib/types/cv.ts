@@ -61,3 +61,14 @@ export interface CVData {
   languages: Language[];
 }
 
+
+// Unsaved "Add new …" forms, persisted so they survive reloads and tab switches
+export type WorkExperienceDraft = Required<Omit<WorkExperience, 'id'>>;
+export type EducationDraft = Required<Omit<Education, 'id'>>;
+export type CertificateDraft = Required<Omit<Certificate, 'id'>>;
+
+export interface Drafts {
+  workExperience: WorkExperienceDraft;
+  education: EducationDraft;
+  certificate: CertificateDraft;
+}

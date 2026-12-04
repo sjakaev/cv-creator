@@ -121,7 +121,8 @@ export function parseInline(text: string): InlineSegment[] {
   return segments;
 }
 
-export function buildPdfFilename(data: CVData, now = new Date()): string {
+/** e.g. "john_smith_cv_2026-01-02.pdf" */
+export function buildFilename(data: CVData, extension: string, now = new Date()): string {
   const name = [data.personalInfo.firstName, data.personalInfo.lastName]
     .map((s) => s?.trim())
     .filter(Boolean)
@@ -129,5 +130,5 @@ export function buildPdfFilename(data: CVData, now = new Date()): string {
     .replace(/[^\p{L}\p{N}_-]+/gu, '_')
     .toLowerCase();
   const date = now.toISOString().slice(0, 10);
-  return `${name || 'resume'}_cv_${date}.pdf`;
+  return `${name || 'resume'}_cv_${date}.${extension}`;
 }
