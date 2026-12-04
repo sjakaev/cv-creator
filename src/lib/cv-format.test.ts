@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildContactItems,
-  buildPdfFilename,
+  buildFilename,
   formatDate,
   formatDateRange,
   linkedinHandle,
@@ -109,18 +109,18 @@ describe('parseInline', () => {
   });
 });
 
-describe('buildPdfFilename', () => {
+describe('buildFilename', () => {
   const now = new Date('2026-01-02T10:00:00Z');
 
   it('uses the person name', () => {
-    expect(buildPdfFilename(defaultCVData, now)).toBe('john_smith_cv_2026-01-02.pdf');
+    expect(buildFilename(defaultCVData, 'pdf', now)).toBe('john_smith_cv_2026-01-02.pdf');
   });
 
   it('falls back when the name is empty and keeps non-Latin letters', () => {
     const empty = { ...defaultCVData, personalInfo: { ...defaultCVData.personalInfo, firstName: '', lastName: '' } };
-    expect(buildPdfFilename(empty, now)).toBe('resume_cv_2026-01-02.pdf');
+    expect(buildFilename(empty, 'pdf', now)).toBe('resume_cv_2026-01-02.pdf');
 
     const cyrillic = { ...defaultCVData, personalInfo: { ...defaultCVData.personalInfo, firstName: 'Иван', lastName: 'Петров' } };
-    expect(buildPdfFilename(cyrillic, now)).toBe('иван_петров_cv_2026-01-02.pdf');
+    expect(buildFilename(cyrillic, 'pdf', now)).toBe('иван_петров_cv_2026-01-02.pdf');
   });
 });

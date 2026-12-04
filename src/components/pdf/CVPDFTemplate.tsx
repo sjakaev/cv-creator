@@ -204,7 +204,7 @@ const CVPDFTemplate: React.FC<{ data: CVData }> = ({ data }) => {
             <SectionTitle>Certificates</SectionTitle>
             {certificates.map((cert) => (
               <Text key={cert.id} style={styles.paragraph}>
-                {cert.url ? (
+                {/^https?:\/\//i.test(cert.url ?? '') ? (
                   <Link src={cert.url} style={[styles.bold, { color: '#000' }]}>
                     {cert.name}
                   </Link>

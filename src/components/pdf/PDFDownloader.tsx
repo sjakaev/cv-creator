@@ -6,7 +6,7 @@ import { pdf } from '@react-pdf/renderer';
 import { Download } from 'lucide-react';
 import CVPDFTemplate from './CVPDFTemplate';
 import type { CVData } from '@/lib/types/cv';
-import { buildPdfFilename } from '@/lib/cv-format';
+import { buildFilename } from '@/lib/cv-format';
 import { Button } from '@/components/ui/button';
 
 const PDFDownloader: React.FC<{ data: CVData }> = ({ data }) => {
@@ -20,7 +20,7 @@ const PDFDownloader: React.FC<{ data: CVData }> = ({ data }) => {
 
     try {
       const blob = await pdf(<CVPDFTemplate data={data} />).toBlob();
-      saveAs(blob, buildPdfFilename(data));
+      saveAs(blob, buildFilename(data, 'pdf'));
     } catch (err) {
       console.error('Error exporting to PDF:', err);
       setError('Failed to generate PDF. Please try again.');
