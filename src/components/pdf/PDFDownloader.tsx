@@ -4,12 +4,16 @@ import React, { useState } from 'react';
 import { saveAs } from 'file-saver';
 import { pdf } from '@react-pdf/renderer';
 import { Download } from 'lucide-react';
-import CVPDFTemplate from './CVPDFTemplate';
+import { CVDocument } from './CVDocument';
+import { registerFonts } from './fonts';
 import type { CVData } from '@/lib/types/cv';
+import type { TemplateId } from '@/lib/templates';
 import { buildFilename } from '@/lib/cv-format';
 import { Button } from '@/components/ui/button';
 
-const PDFDownloader: React.FC<{ data: CVData }> = ({ data }) => {
+registerFonts();
+
+const PDFDownloader: React.FC<{ data: CVData; template: TemplateId }> = ({ data, template }) => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -19,7 +23,7 @@ const PDFDownloader: React.FC<{ data: CVData }> = ({ data }) => {
     setError(null);
 
     try {
-      const blob = await pdf(<CVPDFTemplate data={data} />).toBlob();
+      const blob = await pdf(<CVDocument data={data} template={template} />).toBlob();
       saveAs(blob, buildFilename(data, 'pdf'));
     } catch (err) {
       console.error('Error exporting to PDF:', err);

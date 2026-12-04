@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import { useCVStore } from '@/lib/store/cv-store';
 import { Button } from '@/components/ui/button';
 import { PreviewErrorBoundary } from './PreviewErrorBoundary';
+import { TemplatePicker } from './TemplatePicker';
 
 // @react-pdf/renderer works only in the browser
 const DynamicPDFPreview = dynamic(() => import('@/components/pdf/CVPreview'), {
@@ -18,19 +19,23 @@ const DynamicPDFDownloader = dynamic(() => import('@/components/pdf/PDFDownloade
 
 export function CVPreviewWithExport() {
   const data = useCVStore((state) => state.data);
+  const template = useCVStore((state) => state.template);
 
   return (
     <div className="flex flex-col h-full">
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-4">
+      <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
         <h2 className="text-2xl font-bold">Preview</h2>
-        <PreviewErrorBoundary>
-          <DynamicPDFDownloader data={data} />
-        </PreviewErrorBoundary>
+        <div className="flex flex-wrap items-center gap-2">
+          <TemplatePicker />
+          <PreviewErrorBoundary>
+            <DynamicPDFDownloader data={data} template={template} />
+          </PreviewErrorBoundary>
+        </div>
       </div>
 
       <div className="flex-1 min-h-0 border rounded-md overflow-hidden">
         <PreviewErrorBoundary>
-          <DynamicPDFPreview data={data} />
+          <DynamicPDFPreview data={data} template={template} />
         </PreviewErrorBoundary>
       </div>
     </div>
