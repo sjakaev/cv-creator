@@ -30,7 +30,7 @@ export function CertificatesForm() {
       case 'name':
       case 'issuer':
       case 'date':
-        return value.trim() ? '' : `${name.charAt(0).toUpperCase() + name.slice(1)} is required`;
+        return value.trim() ? '' : 'This field is required';
       default:
         return '';
     }
@@ -92,6 +92,7 @@ export function CertificatesForm() {
             size="icon" 
             className="absolute top-2 right-2 h-8 w-8"
             onClick={() => removeCertificate(certificate.id)}
+            aria-label="Remove certificate"
           >
             <Trash className="h-4 w-4" />
           </Button>

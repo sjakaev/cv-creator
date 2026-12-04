@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import Script from "next/script";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin", "cyrillic"] });
 
 export const metadata: Metadata = {
-  title: "CV Editor App",
-  description: "Modern CV editor with PDF export",
+  title: "CV Creator — build a resume and export it to PDF",
+  description: "Fill in a form, see a live PDF preview and download a clean PDF resume. Data stays in your browser.",
 };
 
 export default function RootLayout({
@@ -17,14 +16,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <head>
-        <link rel="preload" href="https://fonts.cdnfonts.com/s/29154/helvetica.woff" as="font" type="font/woff" crossOrigin="anonymous" />
-        <link rel="preload" href="https://fonts.cdnfonts.com/s/29154/helvetica-light.woff" as="font" type="font/woff" crossOrigin="anonymous" />
-        <link rel="preload" href="https://fonts.cdnfonts.com/s/29154/helvetica-bold.woff" as="font" type="font/woff" crossOrigin="anonymous" />
-      </head>
-      <body className={inter.className}>
-        {children}
-      </body>
+      <body className={inter.className}>{children}</body>
     </html>
   );
 }

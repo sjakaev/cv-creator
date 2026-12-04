@@ -2,13 +2,13 @@
 
 import { useState } from 'react';
 import { useCVStore } from '@/lib/store/cv-store';
+import { PRESENT } from '@/lib/cv-format';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Plus, Trash, X } from 'lucide-react';
-import { generateId } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
 
 export function WorkExperienceForm() {
@@ -41,7 +41,7 @@ export function WorkExperienceForm() {
       case 'companyDescription':
       case 'position':
       case 'startDate':
-        return value.trim() ? '' : `${name.charAt(0).toUpperCase() + name.slice(1)} is required`;
+        return value.trim() ? '' : 'This field is required';
       case 'endDate':
         // Если это текущее место работы, то конечная дата не требуется
         return newExperience.isCurrent ? '' : (value.trim() ? '' : 'End Date is required');
@@ -68,7 +68,7 @@ export function WorkExperienceForm() {
     setNewExperience({
       ...newExperience,
       isCurrent: checked,
-      endDate: checked ? 'Present' : ''
+      endDate: checked ? PRESENT : ''
     });
 
     if (checked) {
@@ -151,7 +151,7 @@ export function WorkExperienceForm() {
 
   const handleExperienceCurrentChange = (id: string, checked: boolean) => {
     updateWorkExperience(id, {
-      endDate: checked ? 'Present' : '',
+      endDate: checked ? PRESENT : '',
       isCurrent: checked
     });
   };
@@ -178,6 +178,7 @@ export function WorkExperienceForm() {
             size="icon"
             className="absolute top-2 right-2 h-8 w-8"
             onClick={() => removeWorkExperience(experience.id)}
+            aria-label="Remove work experience"
           >
             <Trash className="h-4 w-4" />
           </Button>
@@ -214,14 +215,14 @@ export function WorkExperienceForm() {
                 <div className="flex flex-col gap-2">
                   <Input
                     type="month"
-                    value={experience.endDate !== 'Present' ? experience.endDate : ''}
+                    value={experience.endDate !== PRESENT ? experience.endDate : ''}
                     onChange={(e) => handleExperienceChange(experience.id, 'endDate', e.target.value)}
-                    disabled={experience.endDate === 'Present'}
+                    disabled={experience.endDate === PRESENT}
                   />
                   <div className="flex items-center space-x-2">
                     <Checkbox
                       id={`current-job-${experience.id}`}
-                      checked={experience.endDate === 'Present'}
+                      checked={experience.endDate === PRESENT}
                       onCheckedChange={(checked) => handleExperienceCurrentChange(experience.id, checked === true)}
                     />
                     <label
@@ -275,6 +276,7 @@ export function WorkExperienceForm() {
                     variant="ghost"
                     size="icon"
                     onClick={() => handleRemoveExperienceAchievement(experience.id, index)}
+                    aria-label="Remove achievement"
                     disabled={experience.achievements.length <= 1}
                   >
                     <X className="h-4 w-4" />
@@ -409,6 +411,7 @@ export function WorkExperienceForm() {
                   variant="ghost"
                   size="icon"
                   onClick={() => handleRemoveNewAchievement(index)}
+                  aria-label="Remove achievement"
                   disabled={newExperience.achievements.length <= 1}
                 >
                   <X className="h-4 w-4" />

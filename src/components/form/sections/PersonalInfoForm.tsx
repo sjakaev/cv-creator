@@ -28,11 +28,11 @@ export function PersonalInfoForm() {
       case 'country':
       case 'city':
       case 'position':
-        return value.trim() ? '' : `${name.charAt(0).toUpperCase() + name.slice(1)} is required`;
+        return value.trim() ? '' : 'This field is required';
       case 'email':
         return value.trim() ? (isValidEmail(value) ? '' : 'Invalid email format') : 'Email is required';
       case 'phone':
-        return value.trim() ? (isValidPhone(value) ? '' : 'Phone format should be +XX XXXX XXXX XXX') : 'Phone is required';
+        return value.trim() ? (isValidPhone(value) ? '' : 'Enter a valid phone number, e.g. +49 1234 5678 901') : 'Phone is required';
       default:
         return '';
     }
@@ -121,7 +121,7 @@ export function PersonalInfoForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="phone">Phone Number * (format: +49 1234 5678 901)</Label>
+            <Label htmlFor="phone">Phone Number *</Label>
             <Input
               id="phone"
               name="phone"
@@ -148,7 +148,7 @@ export function PersonalInfoForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="linkedin">LinkedIn (optional)</Label>
+            <Label htmlFor="linkedin">LinkedIn (optional, profile URL or username)</Label>
             <Input
               id="linkedin"
               name="linkedin"
@@ -159,13 +159,13 @@ export function PersonalInfoForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="telegram">Telegram (optional, without @)</Label>
+            <Label htmlFor="telegram">Telegram (optional, username)</Label>
             <Input
               id="telegram"
               name="telegram"
               value={personalInfo.telegram || ''}
               onChange={handleChange}
-              placeholder="johndoe"
+              placeholder="@johndoe"
             />
           </div>
 
@@ -176,7 +176,7 @@ export function PersonalInfoForm() {
               name="website"
               value={personalInfo.website || ''}
               onChange={handleChange}
-              placeholder="https://johndoe.com"
+              placeholder="johndoe.com"
             />
           </div>
         </div>

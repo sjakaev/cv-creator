@@ -1,97 +1,77 @@
 # CV Creator
 
-![CV Creator](https://img.shields.io/badge/Status-Active-brightgreen)
+[![CI](https://github.com/sjakaev/cv-creator/actions/workflows/ci.yml/badge.svg)](https://github.com/sjakaev/cv-creator/actions/workflows/ci.yml)
 ![Next.js](https://img.shields.io/badge/Next.js-14-black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-CV Creator is a modern web application for creating professional resumes. The application is built using Next.js, TypeScript and offers a simple and intuitive interface for creating, editing and exporting resumes in PDF format.
+A resume builder that runs entirely in the browser: fill in a form, watch a live PDF preview update next to it, and download a clean one-page-style CV. No backend, no sign-up — your data stays in `localStorage`.
 
-## 🚀 Demo
+**Live demo:** https://cv-creator-eu.netlify.app/
 
-Check out the live demo: [CV Creator](https://cv-creator-eu.netlify.app/)
+## Features
 
-## ✨ Features
+- **Live PDF preview** — the real PDF (not an HTML imitation) re-renders as you type, debounced to stay responsive.
+- **One-click export** — the PDF is generated on demand and saved as `firstname_lastname_cv_YYYY-MM-DD.pdf`.
+- **Sections:** personal info, summary, work experience with achievements, education, skills, certificates, languages.
+- **Lightweight Markdown** in Skills and Languages: `**bold**`, `*italic*`, `- lists`.
+- **Smart contacts** — paste a LinkedIn URL or just a username, `@telegram` or a `t.me` link; links in the PDF are clickable.
+- **Auto-save** to `localStorage` with versioned migrations of saved data, plus “Reset to example”.
+- **Unicode-ready** — self-hosted Roboto fonts with Latin and Cyrillic glyphs.
+- **Resizable split view**, stacked layout on mobile.
 
-- **Intuitive Interface**: Easy editing of all resume sections
-- **Real-time Preview**: Instant display of changes in PDF
-- **Markdown Support**: Text formatting in skills and languages sections
-- **PDF Export**: Convenient export of finished resume in PDF format
-- **Data Saving**: Automatic saving in browser local storage
-- **Responsive Design**: Correct display on mobile devices and desktops
+## Tech stack
 
-## 🛠️ Technologies
+| Area | Choice |
+| --- | --- |
+| Framework | Next.js 14 (App Router, static export), React 18, TypeScript (strict) |
+| State | Zustand + `persist` middleware |
+| PDF | `@react-pdf/renderer` |
+| UI | Tailwind CSS, shadcn/ui (Radix primitives), lucide icons |
+| Quality | ESLint, Vitest, GitHub Actions CI |
 
-- **Frontend**: Next.js 14, TypeScript, React, TailwindCSS
-- **State Management**: Zustand
-- **PDF Processing**: React-PDF
-- **UI Components**: Shadcn/UI
+## Architecture
 
-## 📋 Resume Sections
+```
+src/
+├── app/                    # Next.js entry (layout, page, global styles)
+├── components/
+│   ├── form/               # Editor tabs; one form component per CV section
+│   ├── pdf/                # PDF template, live viewer, download button
+│   ├── preview/            # Preview panel (lazy-loads PDF code client-side)
+│   ├── layout/             # Resizable editor/preview split
+│   └── ui/                 # shadcn/ui primitives
+└── lib/
+    ├── store/cv-store.ts   # Zustand store, sample data, persistence & migrations
+    ├── cv-format.ts        # Pure helpers: dates, contacts, Markdown parsing, filenames
+    └── types/cv.ts         # CV data model
+```
 
-- Personal Information
-- Summary
-- Work Experience
-- Education
-- Skills
-- Certificates
-- Languages
+Formatting logic lives in pure functions (`cv-format.ts`) so it is unit-tested independently of the PDF renderer.
 
-## 🔧 Installation and Launch
+## Getting started
 
-### Prerequisites
+Requires Node.js 20+.
 
-- Node.js 18.x or higher
-- npm or yarn
-
-### Installation Steps
-
-1. Clone the repository
 ```bash
 git clone https://github.com/sjakaev/cv-creator.git
 cd cv-creator
-```
-
-2. Install dependencies
-```bash
 npm install
-# or
-yarn install
+npm run dev          # http://localhost:3000
 ```
 
-3. Run the application in development mode
-```bash
-npm run dev
-# or
-yarn dev
-```
+| Script | Description |
+| --- | --- |
+| `npm run dev` | Dev server |
+| `npm run build` | Static production build into `out/` |
+| `npm start` | Serve the `out/` build locally |
+| `npm test` | Unit tests (Vitest) |
+| `npm run lint` / `npm run typecheck` | ESLint / TypeScript checks |
 
-4. Open [http://localhost:3000](http://localhost:3000) in your browser
+## Deployment
 
-## 🔧 Production Build
+The app is exported as static files (`output: 'export'`), so `out/` can be hosted anywhere: Netlify (config in `netlify.toml`), Vercel, GitHub Pages, or any CDN.
 
-```bash
-npm run build
-npm run start
-# or
-yarn build
-yarn start
-```
+## License
 
-## 🤝 Contributing
-
-We welcome your contribution to the project! If you want to contribute:
-
-1. Fork the repository
-2. Create a branch for your feature (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📄 License
-
-The project is distributed under the MIT license. See the [LICENSE](LICENSE) file for more information.
-
-## 📧 Contact
-
-If you have questions or suggestions, please create an [Issue](https://github.com/sjakaev/cv-creator/issues) in this repository.
+MIT — see [LICENSE](LICENSE).

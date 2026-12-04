@@ -1,13 +1,9 @@
-import { type NextPage } from 'next';
-import { useState } from 'react';
 import { CVEditor } from '@/components/layout/CVEditor';
 
-const Home: NextPage = () => {
+export default function Home() {
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className="min-h-screen">
       <CVEditor />
     </main>
   );
-};
-
-export default Home;
+}

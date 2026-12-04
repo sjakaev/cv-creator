@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PersonalInfoForm } from './sections/PersonalInfoForm';
 import { SummaryForm } from './sections/SummaryForm';
@@ -15,7 +14,7 @@ export function CVForm() {
     <div className="space-y-6">
       <h2 className="text-2xl font-bold">Edit CV</h2>
 
-      <Tabs defaultValue="personal" className="cv-form-tabs">
+      <Tabs defaultValue="personal">
         <div className="w-full overflow-x-auto pb-2 scrollbar-hide">
           <TabsList className="w-max xl:w-full min-w-full xl:grid xl:grid-cols-7">
             <TabsTrigger value="personal" className="whitespace-nowrap px-3 xl:px-4 text-xs sm:text-sm xl:text-base">Personal</TabsTrigger>
@@ -28,7 +27,7 @@ export function CVForm() {
           </TabsList>
         </div>
 
-        <div className="mt-4 slide-in">
+        <div className="mt-4">
           <TabsContent value="personal" className="space-y-4">
             <PersonalInfoForm />
           </TabsContent>

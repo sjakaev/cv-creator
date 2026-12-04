@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+import { defaultCVData, migrateCVState, useCVStore } from './cv-store';
+
+describe('cv-store', () => {
+  it('migrates v0 full dates to month values', () => {
+    const v0 = {
+      data: {
+        ...defaultCVData,
+        workExperience: [{ ...defaultCVData.workExperience[1], startDate: '2017-06-01', endDate: '2020-02-28' }],
+        certificates: [{ ...defaultCVData.certificates[0], date: '2022-01-15' }],
+      },
+    };
+
+    const migrated = migrateCVState(v0, 0);
+
+    expect(migrated.data.workExperience[0].startDate).toBe('2017-06');
+    expect(migrated.data.workExperience[0].endDate).toBe('2020-02');
+    expect(migrated.data.certificates[0].date).toBe('2022-01');
+  });
+
+  it('adds, updates and removes work experience', () => {
+    const store = useCVStore.getState();
+    store.resetCV();
+    const before = useCVStore.getState().data.workExperience.length;
+
+    store.addWorkExperience({
+      company: 'Acme', companyDescription: '', position: 'Dev', startDate: '2024-01', endDate: '', achievements: [],
+    });
+    const added = useCVStore.getState().data.workExperience.at(-1)!;
+    expect(added.company).toBe('Acme');
+
+    store.addAchievement(added.id, 'Shipped it');
+    store.updateWorkExperience(added.id, { position: 'Lead' });
+    const updated = useCVStore.getState().data.workExperience.at(-1)!;
+    expect(updated).toMatchObject({ position: 'Lead', achievements: ['Shipped it'] });
+
+    store.removeWorkExperience(added.id);
+    expect(useCVStore.getState().data.workExperience).toHaveLength(before);
+  });
+});

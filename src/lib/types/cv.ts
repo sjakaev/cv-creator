@@ -61,10 +61,3 @@ export interface CVData {
   languages: Language[];
 }
 
-// Template interface for future template switching
-export interface CVTemplate {
-  id: string;
-  name: string;
-  description: string;
-  preview: string;
-}
