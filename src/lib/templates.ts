@@ -3,7 +3,7 @@
 
 export const TEMPLATES = [
   { id: 'classic', name: 'Classic', description: 'Centered header, underlined section titles' },
-  { id: 'modern', name: 'Modern', description: 'Accent color, role-first entries' },
+  { id: 'modern', name: 'Modern', description: 'Bold headings with rules, role-first entries' },
   { id: 'minimal', name: 'Minimal', description: 'Airy layout, muted headings, thin rules' },
 ] as const;
 
