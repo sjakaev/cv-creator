@@ -1,37 +1,44 @@
 'use client';
 
-import { useCVStore } from '@/lib/store/cv-store';
-import { Button } from "@/components/ui/button";
-import { Download } from "lucide-react";
 import dynamic from 'next/dynamic';
+import { RotateCcw } from 'lucide-react';
+import { useCVStore } from '@/lib/store/cv-store';
+import { Button } from '@/components/ui/button';
 
-// Dynamic import of PDF components that should only work on the client side
+// @react-pdf/renderer works only in the browser
 const DynamicPDFPreview = dynamic(() => import('@/components/pdf/CVPreview'), {
   ssr: false,
-  loading: () => <div className="w-full h-full flex items-center justify-center">Loading PDF preview...</div>
+  loading: () => <div className="w-full h-full flex items-center justify-center">Loading PDF preview…</div>,
 });
 
 const DynamicPDFDownloader = dynamic(() => import('@/components/pdf/PDFDownloader'), {
-  ssr: false
+  ssr: false,
+  loading: () => <Button disabled>Download PDF</Button>,
 });
 
 export function CVPreviewWithExport() {
-  const { data } = useCVStore();
+  const data = useCVStore((state) => state.data);
+  const resetCV = useCVStore((state) => state.resetCV);
+
+  const handleReset = () => {
+    if (window.confirm('Replace your CV with the example data? This cannot be undone.')) {
+      resetCV();
+    }
+  };
 
   return (
     <div className="flex flex-col h-full">
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-4">
         <h2 className="text-2xl font-bold">Preview</h2>
         <div className="flex flex-wrap gap-2">
-          <DynamicPDFDownloader
-            data={data}
-            className="w-full sm:w-auto"
-            buttonLabel="Download PDF"
-          />
+          <Button variant="outline" onClick={handleReset}>
+            <RotateCcw className="h-4 w-4 mr-2" /> Reset to example
+          </Button>
+          <DynamicPDFDownloader data={data} />
         </div>
       </div>
 
-      <div className="flex-1 border rounded-md overflow-hidden mb-2">
+      <div className="flex-1 min-h-0 border rounded-md overflow-hidden">
         <DynamicPDFPreview data={data} />
       </div>
     </div>

@@ -1,20 +1,32 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useState } from 'react';
 import { PDFViewer } from '@react-pdf/renderer';
 import CVPDFTemplate from './CVPDFTemplate';
-import { CVData } from '@/lib/types/cv';
+import type { CVData } from '@/lib/types/cv';
 
-interface CVPreviewProps {
-  data: CVData;
-  className?: string;
+const RENDER_DELAY_MS = 400;
+
+/** Returns `value` once it has stopped changing for `delay` ms. */
+function useDebouncedValue<T>(value: T, delay: number): T {
+  const [debounced, setDebounced] = useState(value);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), delay);
+    return () => clearTimeout(timer);
+  }, [value, delay]);
+
+  return debounced;
 }
 
-const CVPreview: React.FC<CVPreviewProps> = ({ data, className = '' }) => {
+const CVPreview: React.FC<{ data: CVData }> = ({ data }) => {
+  // Re-rendering the PDF is expensive, so don't do it on every keystroke.
+  const debouncedData = useDebouncedValue(data, RENDER_DELAY_MS);
+
   return (
-    <div className={`h-full w-full ${className}`}>
-      <PDFViewer width="100%" height="100%" className="rounded-md border border-gray-200">
-        <CVPDFTemplate data={data} />
-      </PDFViewer>
-    </div>
+    <PDFViewer width="100%" height="100%" className="border-0">
+      <CVPDFTemplate data={debouncedData} />
+    </PDFViewer>
   );
 };
 
