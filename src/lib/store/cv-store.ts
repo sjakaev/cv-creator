@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import type { CVData, Drafts, PersonalInfo, WorkExperience, Education, Certificate, Language } from '../types/cv';
 import { PRESENT, toMonthValue } from '../cv-format';
 import { generateId } from '../utils';
+import { DEFAULT_TEMPLATE, type TemplateId } from '../templates';
 
 // Sample CV shown on first visit and after reset
 export const defaultCVData: CVData = {
@@ -138,13 +139,16 @@ export function migrateCVState(persisted: unknown, version: number) {
 interface CVStore {
   data: CVData;
   drafts: Drafts;
+  template: TemplateId;
+
+  setTemplate: (template: TemplateId) => void;
 
   // Draft actions ("Add new …" forms)
   setDraft: <K extends keyof Drafts>(key: K, draft: Drafts[K]) => void;
   resetDraft: (key: keyof Drafts) => void;
 
-  // Replace the whole CV (JSON import)
-  importCV: (data: CVData) => void;
+  // Replace the whole CV (JSON import); keeps the current template unless one is given
+  importCV: (data: CVData, template?: TemplateId) => void;
 
   // Personal Info actions
   updatePersonalInfo: (info: Partial<PersonalInfo>) => void;
@@ -188,6 +192,9 @@ export const useCVStore = create<CVStore>()(
     (set) => ({
       data: defaultCVData,
       drafts: emptyDrafts,
+      template: DEFAULT_TEMPLATE,
+
+      setTemplate: (template) => set(() => ({ template })),
 
       setDraft: (key, draft) => set((state) => ({
         drafts: { ...state.drafts, [key]: draft }
@@ -197,9 +204,10 @@ export const useCVStore = create<CVStore>()(
         drafts: { ...state.drafts, [key]: emptyDrafts[key] }
       })),
 
-      importCV: (data) => set(() => ({
+      importCV: (data, template) => set((state) => ({
         data,
-        drafts: emptyDrafts
+        drafts: emptyDrafts,
+        template: template ?? state.template
       })),
 
       // Personal Info actions
@@ -402,7 +410,7 @@ export const useCVStore = create<CVStore>()(
     {
       name: 'cv-storage',
       version: 1,
-      partialize: (state) => ({ data: state.data, drafts: state.drafts }),
+      partialize: (state) => ({ data: state.data, drafts: state.drafts, template: state.template }),
       migrate: migrateCVState,
       // Hydrated manually after mount so server and client render the same HTML first.
       skipHydration: true,

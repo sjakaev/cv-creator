@@ -4,11 +4,11 @@ import { defaultCVData } from './store/cv-store';
 
 describe('serializeCV / parseCVFile', () => {
   it('round-trips the exported file', () => {
-    expect(parseCVFile(serializeCV(defaultCVData))).toMatchObject(defaultCVData);
+    expect(parseCVFile(serializeCV(defaultCVData)).data).toMatchObject(defaultCVData);
   });
 
   it('accepts a bare CVData object without the wrapper', () => {
-    expect(parseCVFile(JSON.stringify(defaultCVData))).toMatchObject(defaultCVData);
+    expect(parseCVFile(JSON.stringify(defaultCVData)).data).toMatchObject(defaultCVData);
   });
 
   it('rejects invalid JSON and unrelated files with a readable error', () => {
@@ -23,7 +23,7 @@ describe('serializeCV / parseCVFile', () => {
   });
 
   it('normalizes partial and malformed data', () => {
-    const cv = parseCVFile(
+    const { data: cv } = parseCVFile(
       JSON.stringify({
         personalInfo: { firstName: 'Ann', email: 42 },
         workExperience: [
@@ -49,5 +49,12 @@ describe('serializeCV / parseCVFile', () => {
     expect(cv.workExperience[0].id).toMatch(/\w+/);
     expect(cv.certificates[0].date).toBe('2020-01');
     expect(cv).not.toHaveProperty('unknownField');
+  });
+
+  it('restores a known template and ignores unknown ones', () => {
+    expect(parseCVFile(serializeCV(defaultCVData, 'modern')).template).toBe('modern');
+    const unknown = JSON.stringify({ app: 'cv-creator', version: 1, template: 'fancy', data: defaultCVData });
+    expect(parseCVFile(unknown).template).toBeUndefined();
+    expect(parseCVFile(JSON.stringify(defaultCVData)).template).toBeUndefined();
   });
 });

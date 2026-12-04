@@ -53,4 +53,17 @@ describe('cv-store', () => {
     expect(useCVStore.getState().drafts).toEqual(emptyDrafts);
     expect(useCVStore.getState().data).toEqual(defaultCVData);
   });
+
+  it('switches templates and keeps the choice on import unless the file sets one', () => {
+    const store = useCVStore.getState();
+    store.setTemplate('minimal');
+    store.importCV(defaultCVData);
+    expect(useCVStore.getState().template).toBe('minimal');
+
+    store.importCV(defaultCVData, 'modern');
+    expect(useCVStore.getState().template).toBe('modern');
+
+    store.resetCV();
+    expect(useCVStore.getState().template).toBe('modern');
+  });
 });
