@@ -4,9 +4,17 @@ import { useState, useEffect } from 'react';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { CVForm } from '@/components/form/CVForm';
 import { CVPreviewWithExport } from '@/components/preview/CVPreviewWithExport';
+import { useCVStore } from '@/lib/store/cv-store';
 
 export function CVEditor() {
   const [direction, setDirection] = useState<'horizontal' | 'vertical'>('horizontal');
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    // Load the saved CV from localStorage only after mount to avoid hydration mismatches.
+    // `persist` is missing when storage is unavailable (e.g. blocked cookies) — just use the defaults then.
+    Promise.resolve(useCVStore.persist?.rehydrate()).finally(() => setHydrated(true));
+  }, []);
 
   useEffect(() => {
     const handleResize = () => {
@@ -19,17 +27,22 @@ export function CVEditor() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  if (!hydrated) {
+    return (
+      <div className="h-screen flex items-center justify-center text-muted-foreground">
+        Loading editor…
+      </div>
+    );
+  }
+
   return (
-    <div className="cv-editor-container h-screen w-full flex flex-col">
+    <div className="h-screen w-full p-2 md:p-4">
       <ResizablePanelGroup
+        key={direction}
         direction={direction}
-        className="flex-1 w-full rounded-lg border shadow-sm"
+        className="w-full rounded-lg border shadow-sm bg-white"
       >
-        <ResizablePanel
-          defaultSize={50}
-          minSize={30}
-          className="bg-card min-h-[300px]"
-        >
+        <ResizablePanel defaultSize={50} minSize={30}>
           <div className="h-full p-4 overflow-y-auto">
             <CVForm />
           </div>
@@ -37,12 +50,8 @@ export function CVEditor() {
 
         <ResizableHandle withHandle />
 
-        <ResizablePanel
-          defaultSize={50}
-          minSize={30}
-          className="min-h-[300px]"
-        >
-          <div className="h-full p-4 overflow-y-auto bg-white">
+        <ResizablePanel defaultSize={50} minSize={30}>
+          <div className="h-full p-4">
             <CVPreviewWithExport />
           </div>
         </ResizablePanel>

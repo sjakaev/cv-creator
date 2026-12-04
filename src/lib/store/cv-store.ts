@@ -1,9 +1,11 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { CVData, PersonalInfo, WorkExperience, Education, Certificate, Language, Skills } from '../types/cv';
+import type { CVData, PersonalInfo, WorkExperience, Education, Certificate, Language } from '../types/cv';
+import { PRESENT, toMonthValue } from '../cv-format';
+import { generateId } from '../utils';
 
-// Default empty CV data
-const defaultCVData: CVData = {
+// Sample CV shown on first visit and after reset
+export const defaultCVData: CVData = {
   personalInfo: {
     firstName: 'John',
     lastName: 'Smith',
@@ -13,7 +15,8 @@ const defaultCVData: CVData = {
     phone: '+1 234 567 8901',
     email: 'john.smith@example.com',
     linkedin: 'johnsmith-dev',
-    telegram: '@johnsmith'
+    telegram: 'johnsmith',
+    website: 'johnsmith.dev'
   },
   summary: 'Experienced software engineer with over 8 years of expertise in developing scalable applications. Proficient in JavaScript, TypeScript, and React ecosystem. Passionate about building high-quality software solutions that solve real-world problems.',
   workExperience: [
@@ -22,8 +25,9 @@ const defaultCVData: CVData = {
       company: "Tech Solutions Inc.",
       companyDescription: "Leading software development company specializing in enterprise solutions.",
       position: "Senior Frontend Developer",
-      startDate: "2020-03-01",
-      endDate: "Present",
+      startDate: "2020-03",
+      endDate: PRESENT,
+      isCurrent: true,
       location: "San Francisco, CA",
       achievements: [
         "Led a team of 5 developers to redesign the company's flagship product, resulting in 30% increase in user engagement.",
@@ -36,8 +40,8 @@ const defaultCVData: CVData = {
       company: "WebApp Studios",
       companyDescription: "Digital agency creating web and mobile applications.",
       position: "Frontend Developer",
-      startDate: "2017-06-01",
-      endDate: "2020-02-28",
+      startDate: "2017-06",
+      endDate: "2020-02",
       location: "Boston, MA",
       achievements: [
         "Developed responsive web applications using React and Redux.",
@@ -51,16 +55,16 @@ const defaultCVData: CVData = {
       id: "edu1",
       university: "Massachusetts Institute of Technology",
       specialization: "Master of Science in Computer Science",
-      startDate: "2015-09-01",
-      endDate: "2017-05-31",
+      startDate: "2015-09",
+      endDate: "2017-05",
       location: "Cambridge, MA"
     },
     {
       id: "edu2",
       university: "University of California, Berkeley",
       specialization: "Bachelor of Science in Computer Science",
-      startDate: "2011-09-01",
-      endDate: "2015-05-31",
+      startDate: "2011-09",
+      endDate: "2015-05",
       location: "Berkeley, CA"
     }
   ],
@@ -72,14 +76,14 @@ const defaultCVData: CVData = {
       id: "cert1",
       name: "AWS Certified Solutions Architect",
       issuer: "Amazon Web Services",
-      date: "2022-01-15",
+      date: "2022-01",
       url: "https://example.com/certificate"
     },
     {
       id: "cert2",
       name: "Professional React Developer",
       issuer: "React Academy",
-      date: "2020-06-20",
+      date: "2020-06",
       url: "https://example.com/certificate"
     }
   ],
@@ -91,9 +95,33 @@ const defaultCVData: CVData = {
   ]
 };
 
+type DatedItem = { startDate?: string; endDate?: string; date?: string };
+
+const fixDates = <T extends DatedItem>(item: T): T => ({
+  ...item,
+  ...(item.startDate !== undefined && { startDate: toMonthValue(item.startDate) }),
+  ...(item.endDate !== undefined && { endDate: toMonthValue(item.endDate) }),
+  ...(item.date !== undefined && { date: toMonthValue(item.date) }),
+});
+
+/** Upgrades data saved in localStorage by older app versions. */
+export function migrateCVState(persisted: unknown, version: number) {
+  const state = persisted as { data?: CVData };
+  // v0 stored sample dates as YYYY-MM-DD, which <input type="month"> can't display.
+  if (version < 1 && state?.data) {
+    state.data = {
+      ...defaultCVData,
+      ...state.data,
+      workExperience: (state.data.workExperience ?? []).map(fixDates),
+      education: (state.data.education ?? []).map(fixDates),
+      certificates: (state.data.certificates ?? []).map(fixDates),
+    };
+  }
+  return state as { data: CVData };
+}
+
 interface CVStore {
   data: CVData;
-  activeTemplate: string;
 
   // Personal Info actions
   updatePersonalInfo: (info: Partial<PersonalInfo>) => void;
@@ -116,8 +144,6 @@ interface CVStore {
 
   // Skills actions
   updateSkills: (description: string) => void;
-  addSkill: (category: keyof Skills, skill: string) => void;
-  removeSkill: (category: keyof Skills, index: number) => void;
 
   // Certificate actions
   addCertificate: (certificate: Omit<Certificate, 'id'>) => void;
@@ -129,22 +155,15 @@ interface CVStore {
   updateLanguage: (id: string, language: Partial<Language>) => void;
   removeLanguage: (id: string) => void;
 
-  // Template actions
-  setActiveTemplate: (templateId: string) => void;
-
   // Reset action
   resetCV: () => void;
 }
-
-// Generate a unique ID
-const generateId = () => Math.random().toString(36).substring(2, 9);
 
 // Create the store
 export const useCVStore = create<CVStore>()(
   persist(
     (set) => ({
       data: defaultCVData,
-      activeTemplate: 'default',
 
       // Personal Info actions
       updatePersonalInfo: (info) => set((state) => ({
@@ -277,14 +296,6 @@ export const useCVStore = create<CVStore>()(
         }
       })),
 
-      addSkill: (category, skill) => {
-        console.warn('addSkill is deprecated, use updateSkills instead');
-      },
-
-      removeSkill: (category, index) => {
-        console.warn('removeSkill is deprecated, use updateSkills instead');
-      },
-
       // Certificate actions
       addCertificate: (certificate) => set((state) => ({
         data: {
@@ -345,11 +356,6 @@ export const useCVStore = create<CVStore>()(
         }
       })),
 
-      // Template actions
-      setActiveTemplate: (templateId) => set(() => ({
-        activeTemplate: templateId
-      })),
-
       // Reset action
       resetCV: () => set(() => ({
         data: defaultCVData
@@ -357,6 +363,11 @@ export const useCVStore = create<CVStore>()(
     }),
     {
       name: 'cv-storage',
+      version: 1,
+      partialize: (state) => ({ data: state.data }),
+      migrate: migrateCVState,
+      // Hydrated manually after mount so server and client render the same HTML first.
+      skipHydration: true,
     }
   )
 );

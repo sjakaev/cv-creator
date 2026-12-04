@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useCVStore } from '@/lib/store/cv-store';
+import { PRESENT } from '@/lib/cv-format';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -35,7 +36,7 @@ export function EducationForm() {
       case 'specialization':
       case 'university':
       case 'startDate':
-        return value.trim() ? '' : `${name.charAt(0).toUpperCase() + name.slice(1)} is required`;
+        return value.trim() ? '' : 'This field is required';
       case 'endDate':
         // Если это текущее место учебы, то конечная дата не требуется
         return newEducation.isCurrent ? '' : (value.trim() ? '' : 'End Date is required');
@@ -62,7 +63,7 @@ export function EducationForm() {
     setNewEducation({
       ...newEducation,
       isCurrent: checked,
-      endDate: checked ? 'Present' : ''
+      endDate: checked ? PRESENT : ''
     });
 
     if (checked) {
@@ -109,7 +110,7 @@ export function EducationForm() {
 
   const handleEducationCurrentChange = (id: string, checked: boolean) => {
     updateEducation(id, {
-      endDate: checked ? 'Present' : '',
+      endDate: checked ? PRESENT : '',
       isCurrent: checked
     });
   };
@@ -124,6 +125,7 @@ export function EducationForm() {
             size="icon"
             className="absolute top-2 right-2 h-8 w-8"
             onClick={() => removeEducation(edu.id)}
+            aria-label="Remove education"
           >
             <Trash className="h-4 w-4" />
           </Button>
@@ -160,14 +162,14 @@ export function EducationForm() {
                 <div className="flex flex-col gap-2">
                   <Input
                     type="month"
-                    value={edu.endDate !== 'Present' ? edu.endDate : ''}
+                    value={edu.endDate !== PRESENT ? edu.endDate : ''}
                     onChange={(e) => handleEducationChange(edu.id, 'endDate', e.target.value)}
-                    disabled={edu.endDate === 'Present'}
+                    disabled={edu.endDate === PRESENT}
                   />
                   <div className="flex items-center space-x-2">
                     <Checkbox
                       id={`current-edu-${edu.id}`}
-                      checked={edu.endDate === 'Present'}
+                      checked={edu.endDate === PRESENT}
                       onCheckedChange={(checked) => handleEducationCurrentChange(edu.id, checked === true)}
                     />
                     <label
