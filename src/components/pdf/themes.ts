@@ -65,7 +65,7 @@ function createTheme(
   return { styles: StyleSheet.create(styles) as ThemeStyles, ...options };
 }
 
-const ACCENT = '#1d4ed8';
+const ACCENT = '#111827'; // near-black, same as Modern's body text
 const MUTED = '#6b7280';
 
 export const THEMES: Record<TemplateId, PdfTheme> = {
