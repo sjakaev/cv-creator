@@ -2,15 +2,18 @@ import path from 'node:path';
 import { renderToBuffer } from '@react-pdf/renderer';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { CVDocument } from './CVDocument';
+import { CoverLetterDocument, CVDocument } from './CVDocument';
 import { registerFonts } from './fonts';
-import { defaultCVData } from '@/lib/store/cv-store';
+import { defaultCoverLetter, defaultCVData, emptyCoverLetter } from '@/lib/store/cv-store';
 import { TEMPLATES } from '@/lib/templates';
 import type { CVData } from '@/lib/types/cv';
 
 /** Renders the template to a real PDF and extracts its text the way parsers (ATS, LLM tools) do. */
 async function renderAndExtract(data: CVData, template: (typeof TEMPLATES)[number]['id']) {
-  const buffer = await renderToBuffer(<CVDocument data={data} template={template} />);
+  return extractText(await renderToBuffer(<CVDocument data={data} template={template} />));
+}
+
+async function extractText(buffer: Buffer) {
   const pdf = await getDocument({ data: new Uint8Array(buffer), useSystemFonts: false }).promise;
   let text = '';
   for (let i = 1; i <= pdf.numPages; i++) {
@@ -98,5 +101,41 @@ describe.each(TEMPLATES.map((t) => t.id))('%s template', (template) => {
     const { pages, text } = await renderAndExtract(longCV, template);
     expect(pages).toBeGreaterThan(1);
     expectInOrder(text, ['Иван Петров', 'Company 0', 'Achievement 0.4', 'Company 9', 'Achievement 9.4', 'Languages']);
+  });
+});
+
+describe.each(TEMPLATES.map((t) => t.id))('%s cover letter', (template) => {
+  const date = new Date(2026, 11, 4);
+
+  it('renders header, recipient, body and signature in reading order', async () => {
+    const buffer = await renderToBuffer(
+      <CoverLetterDocument info={defaultCVData.personalInfo} letter={defaultCoverLetter} template={template} date={date} />,
+    );
+    const { pages, text } = await extractText(buffer);
+
+    expect(pages).toBe(1);
+    expectInOrder(text, [
+      'John Smith',
+      'john.smith@example.com',
+      'December 4, 2026',
+      'Jane Doe',
+      'Acme Corp',
+      'Re: Senior Frontend Engineer',
+      'Dear Ms. Doe,',
+      "I'm excited to apply",
+      'increased user engagement by 30%',
+      'Thank you for your time and consideration.',
+      'Sincerely,',
+      'John Smith',
+    ]);
+  });
+
+  it('renders an empty letter without errors', async () => {
+    const buffer = await renderToBuffer(
+      <CoverLetterDocument info={defaultCVData.personalInfo} letter={emptyCoverLetter} template={template} date={date} />,
+    );
+    const { pages, text } = await extractText(buffer);
+    expect(pages).toBe(1);
+    expect(text).toContain('December 4, 2026');
   });
 });

@@ -20,6 +20,9 @@ const DynamicPDFDownloader = dynamic(() => import('@/components/pdf/PDFDownloade
 export function CVPreviewWithExport() {
   const data = useCVStore((state) => state.data);
   const template = useCVStore((state) => state.template);
+  const coverLetter = useCVStore((state) => state.coverLetter);
+  const kind = useCVStore((state) => state.documentKind);
+  const documentProps = { kind, data, coverLetter, template };
 
   return (
     <div className="flex flex-col h-full">
@@ -28,14 +31,14 @@ export function CVPreviewWithExport() {
         <div className="flex flex-wrap items-center gap-2">
           <TemplatePicker />
           <PreviewErrorBoundary>
-            <DynamicPDFDownloader data={data} template={template} />
+            <DynamicPDFDownloader {...documentProps} />
           </PreviewErrorBoundary>
         </div>
       </div>
 
       <div className="flex-1 min-h-0 border rounded-md overflow-hidden">
         <PreviewErrorBoundary>
-          <DynamicPDFPreview data={data} template={template} />
+          <DynamicPDFPreview {...documentProps} />
         </PreviewErrorBoundary>
       </div>
     </div>

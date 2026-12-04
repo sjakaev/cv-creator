@@ -1,15 +1,16 @@
 import React from 'react';
 import { Document, Page, Text, View, Link } from '@react-pdf/renderer';
-import type { CVData } from '@/lib/types/cv';
+import type { CoverLetter, CVData, DocumentKind, PersonalInfo } from '@/lib/types/cv';
 import type { TemplateId } from '@/lib/templates';
 import {
   buildContactItems,
   formatDate,
   formatDateRange,
+  formatLetterDate,
   parseInline,
   parseMarkdownLines,
 } from '@/lib/cv-format';
-import { THEMES, type ThemeStyles } from './themes';
+import { THEMES, type PdfTheme, type ThemeStyles } from './themes';
 
 // Single-column layout shared by every template: one linear reading order,
 // which is what ATS parsers and AI screeners extract most reliably.
@@ -96,6 +97,41 @@ function EntryHeader({ primary, secondary, dates, location, inlineLocation, s }:
   );
 }
 
+const getFullName = (info: PersonalInfo) => [info.firstName, info.lastName].filter(Boolean).join(' ');
+
+/** Name, title and contact line — identical on the CV and the cover letter so they read as a set. */
+function DocumentHeader({ info, theme }: { info: PersonalInfo; theme: PdfTheme }) {
+  const s = theme.styles;
+  const fullName = getFullName(info);
+  const contactItems = buildContactItems(info);
+
+  return (
+    <View style={s.header}>
+      {fullName && <Text style={s.name}>{fullName}</Text>}
+      {info.position && <Text style={s.positionTitle}>{info.position}</Text>}
+
+      {contactItems.length > 0 && (
+        <View style={s.contactInfo}>
+          {contactItems.map((item, index) => (
+            <React.Fragment key={index}>
+              {item.href ? (
+                <Link src={item.href} style={s.contactItem}>
+                  {item.text}
+                </Link>
+              ) : (
+                <Text style={s.contactItem}>{item.text}</Text>
+              )}
+              {index < contactItems.length - 1 && (
+                <Text style={s.contactSeparator}>{theme.contactSeparator}</Text>
+              )}
+            </React.Fragment>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
 interface CVDocumentProps {
   data: CVData;
   template: TemplateId;
@@ -105,36 +141,13 @@ export function CVDocument({ data, template }: CVDocumentProps) {
   const theme = THEMES[template] ?? THEMES.classic;
   const s = theme.styles;
   const { personalInfo, summary, workExperience, education, skills, certificates, languages } = data;
-  const contactItems = buildContactItems(personalInfo);
-  const fullName = [personalInfo.firstName, personalInfo.lastName].filter(Boolean).join(' ');
+  const fullName = getFullName(personalInfo);
   const languagesText = languages.map((lang) => lang.description).filter(Boolean).join('\n');
 
   return (
     <Document title={fullName ? `${fullName} — CV` : 'CV'} author={fullName}>
       <Page size="A4" style={s.page}>
-        <View style={s.header}>
-          {fullName && <Text style={s.name}>{fullName}</Text>}
-          {personalInfo.position && <Text style={s.positionTitle}>{personalInfo.position}</Text>}
-
-          {contactItems.length > 0 && (
-            <View style={s.contactInfo}>
-              {contactItems.map((item, index) => (
-                <React.Fragment key={index}>
-                  {item.href ? (
-                    <Link src={item.href} style={s.contactItem}>
-                      {item.text}
-                    </Link>
-                  ) : (
-                    <Text style={s.contactItem}>{item.text}</Text>
-                  )}
-                  {index < contactItems.length - 1 && (
-                    <Text style={s.contactSeparator}>{theme.contactSeparator}</Text>
-                  )}
-                </React.Fragment>
-              ))}
-            </View>
-          )}
-        </View>
+        <DocumentHeader info={personalInfo} theme={theme} />
 
         {summary.trim() && (
           <>
@@ -221,5 +234,77 @@ export function CVDocument({ data, template }: CVDocumentProps) {
         )}
       </Page>
     </Document>
+  );
+}
+
+interface CoverLetterDocumentProps {
+  info: PersonalInfo;
+  letter: CoverLetter;
+  template: TemplateId;
+  /** Date printed on the letter; injectable for tests. */
+  date?: Date;
+}
+
+export function CoverLetterDocument({ info, letter, template, date = new Date() }: CoverLetterDocumentProps) {
+  const theme = THEMES[template] ?? THEMES.classic;
+  const s = theme.styles;
+  const fullName = getFullName(info);
+
+  return (
+    <Document title={fullName ? `${fullName} — Cover Letter` : 'Cover Letter'} author={fullName}>
+      <Page size="A4" style={s.page}>
+        <DocumentHeader info={info} theme={theme} />
+
+        <View style={s.letterBlock}>
+          <Text style={s.letterDate}>{formatLetterDate(date)}</Text>
+
+          {letter.recipientName.trim() && <Text>{letter.recipientName}</Text>}
+          {letter.companyName.trim() && <Text>{letter.companyName}</Text>}
+
+          {letter.jobTitle.trim() ? (
+            <Text style={s.letterSubject}>Re: {letter.jobTitle}</Text>
+          ) : (
+            <View style={s.letterBreak} />
+          )}
+
+          {letter.greeting.trim() && <Text style={s.letterGreeting}>{letter.greeting}</Text>}
+
+          {parseMarkdownLines(letter.body).map((line, i) => {
+            if (line.type === 'break') return <View key={i} style={s.letterBreak} />;
+            if (line.type === 'listItem') {
+              return (
+                <Bullet key={i} s={s}>
+                  <InlineText text={line.content} s={s} />
+                </Bullet>
+              );
+            }
+            return (
+              <Text key={i} style={s.letterParagraph}>
+                <InlineText text={line.content} s={s} />
+              </Text>
+            );
+          })}
+
+          {letter.closing.trim() && <Text style={s.letterClosing}>{letter.closing}</Text>}
+          {fullName && <Text style={s.letterSignature}>{fullName}</Text>}
+        </View>
+      </Page>
+    </Document>
+  );
+}
+
+interface PdfDocumentProps {
+  kind: DocumentKind;
+  data: CVData;
+  coverLetter: CoverLetter;
+  template: TemplateId;
+}
+
+/** Picks the CV or the cover letter — used by the live preview and the download button. */
+export function PdfDocument({ kind, data, coverLetter, template }: PdfDocumentProps) {
+  return kind === 'letter' ? (
+    <CoverLetterDocument info={data.personalInfo} letter={coverLetter} template={template} />
+  ) : (
+    <CVDocument data={data} template={template} />
   );
 }
