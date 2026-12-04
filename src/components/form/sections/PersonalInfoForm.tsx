@@ -63,9 +63,9 @@ export function PersonalInfoForm() {
               value={personalInfo.firstName}
               onChange={handleChange}
               placeholder="John"
-              className={errors.firstName ? 'border-red-500' : ''}
+              className={errors.firstName ? 'border-destructive' : ''}
             />
-            {errors.firstName && <p className="text-red-500 text-sm">{errors.firstName}</p>}
+            {errors.firstName && <p className="text-destructive text-sm">{errors.firstName}</p>}
           </div>
 
           <div className="space-y-2">
@@ -76,9 +76,9 @@ export function PersonalInfoForm() {
               value={personalInfo.lastName}
               onChange={handleChange}
               placeholder="Doe"
-              className={errors.lastName ? 'border-red-500' : ''}
+              className={errors.lastName ? 'border-destructive' : ''}
             />
-            {errors.lastName && <p className="text-red-500 text-sm">{errors.lastName}</p>}
+            {errors.lastName && <p className="text-destructive text-sm">{errors.lastName}</p>}
           </div>
 
           <div className="space-y-2 md:col-span-2">
@@ -89,9 +89,9 @@ export function PersonalInfoForm() {
               value={personalInfo.position || ''}
               onChange={handleChange}
               placeholder="Senior Frontend Developer"
-              className={errors.position ? 'border-red-500' : ''}
+              className={errors.position ? 'border-destructive' : ''}
             />
-            {errors.position && <p className="text-red-500 text-sm">{errors.position}</p>}
+            {errors.position && <p className="text-destructive text-sm">{errors.position}</p>}
           </div>
 
           <div className="space-y-2">
@@ -102,9 +102,9 @@ export function PersonalInfoForm() {
               value={personalInfo.country}
               onChange={handleChange}
               placeholder="Germany"
-              className={errors.country ? 'border-red-500' : ''}
+              className={errors.country ? 'border-destructive' : ''}
             />
-            {errors.country && <p className="text-red-500 text-sm">{errors.country}</p>}
+            {errors.country && <p className="text-destructive text-sm">{errors.country}</p>}
           </div>
 
           <div className="space-y-2">
@@ -115,9 +115,9 @@ export function PersonalInfoForm() {
               value={personalInfo.city}
               onChange={handleChange}
               placeholder="Berlin"
-              className={errors.city ? 'border-red-500' : ''}
+              className={errors.city ? 'border-destructive' : ''}
             />
-            {errors.city && <p className="text-red-500 text-sm">{errors.city}</p>}
+            {errors.city && <p className="text-destructive text-sm">{errors.city}</p>}
           </div>
 
           <div className="space-y-2">
@@ -128,9 +128,9 @@ export function PersonalInfoForm() {
               value={personalInfo.phone}
               onChange={handleChange}
               placeholder="+49 1234 5678 901"
-              className={errors.phone ? 'border-red-500' : ''}
+              className={errors.phone ? 'border-destructive' : ''}
             />
-            {errors.phone && <p className="text-red-500 text-sm">{errors.phone}</p>}
+            {errors.phone && <p className="text-destructive text-sm">{errors.phone}</p>}
           </div>
 
           <div className="space-y-2">
@@ -142,9 +142,9 @@ export function PersonalInfoForm() {
               value={personalInfo.email}
               onChange={handleChange}
               placeholder="john.doe@example.com"
-              className={errors.email ? 'border-red-500' : ''}
+              className={errors.email ? 'border-destructive' : ''}
             />
-            {errors.email && <p className="text-red-500 text-sm">{errors.email}</p>}
+            {errors.email && <p className="text-destructive text-sm">{errors.email}</p>}
           </div>
 
           <div className="space-y-2">

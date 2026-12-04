@@ -29,6 +29,41 @@
 
   --card: 0 0% 100%;
   --card-foreground: 222.2 47.4% 11.2%;
+
+  color-scheme: light;
+}
+
+/* Follows the OS setting and switches live when it changes. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217 25% 22%;
+    --input: 217 25% 22%;
+    --ring: 212.7 26.8% 83.9%;
+
+    --background: 224 30% 7%;
+    --foreground: 210 40% 98%;
+
+    --card: 222 25% 11%;
+    --card-foreground: 210 40% 98%;
+
+    /* Native controls (date pickers, scrollbars, checkboxes) */
+    color-scheme: dark;
+  }
 }
 
 @layer base {

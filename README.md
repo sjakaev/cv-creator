@@ -9,6 +9,11 @@ A resume builder that runs entirely in the browser: fill in a form, watch a live
 
 **Live demo:** https://cv-creator-eu.netlify.app/
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
+  <img alt="CV Creator: form editor on the left, live PDF preview on the right" src="docs/screenshot-light.png">
+</picture>
+
 ## Features
 
 - **Live PDF preview** — the real PDF (not an HTML imitation) re-renders as you type, debounced to stay responsive.
@@ -18,6 +23,7 @@ A resume builder that runs entirely in the browser: fill in a form, watch a live
 - **Smart contacts** — paste a LinkedIn URL or just a username, `@telegram` or a `t.me` link; links in the PDF are clickable.
 - **Auto-save** to `localStorage` with versioned migrations of saved data, plus “Reset to example”.
 - **Unicode-ready** — self-hosted Roboto fonts with Latin and Cyrillic glyphs.
+- **Light and dark themes** that follow the OS setting automatically.
 - **Resizable split view**, stacked layout on mobile.
 
 ## Tech stack

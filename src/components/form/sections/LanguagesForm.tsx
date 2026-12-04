@@ -37,7 +37,7 @@ export function LanguagesForm() {
 German: A2 (pre-intermediate)"
               className="min-h-[250px] font-mono"
             />
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-foreground">
               Markdown formatting is supported: <span className="font-mono">**bold**</span>, <span className="font-mono">*underlined*</span> (instead of italic), <span className="font-mono">- lists</span>.
             </p>
           </div>

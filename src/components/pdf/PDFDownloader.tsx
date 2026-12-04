@@ -35,7 +35,7 @@ const PDFDownloader: React.FC<{ data: CVData }> = ({ data }) => {
         <Download className="h-4 w-4 mr-2" />
         {isGenerating ? 'Generating…' : 'Download PDF'}
       </Button>
-      {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
+      {error && <p className="text-destructive text-sm mt-2">{error}</p>}
     </div>
   );
 };

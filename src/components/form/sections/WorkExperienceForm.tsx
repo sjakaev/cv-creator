@@ -302,9 +302,9 @@ export function WorkExperienceForm() {
                 value={newExperience.company}
                 onChange={handleNewExperienceChange}
                 placeholder="Company Name"
-                className={errors.company ? 'border-red-500' : ''}
+                className={errors.company ? 'border-destructive' : ''}
               />
-              {errors.company && <p className="text-red-500 text-sm">{errors.company}</p>}
+              {errors.company && <p className="text-destructive text-sm">{errors.company}</p>}
             </div>
 
             <div className="space-y-2 md:col-span-1">
@@ -315,9 +315,9 @@ export function WorkExperienceForm() {
                 value={newExperience.position}
                 onChange={handleNewExperienceChange}
                 placeholder="Your job title"
-                className={errors.position ? 'border-red-500' : ''}
+                className={errors.position ? 'border-destructive' : ''}
               />
-              {errors.position && <p className="text-red-500 text-sm">{errors.position}</p>}
+              {errors.position && <p className="text-destructive text-sm">{errors.position}</p>}
             </div>
 
             <div className="space-y-2 md:col-span-1">
@@ -328,9 +328,9 @@ export function WorkExperienceForm() {
                 name="startDate"
                 value={newExperience.startDate}
                 onChange={handleNewExperienceChange}
-                className={errors.startDate ? 'border-red-500' : ''}
+                className={errors.startDate ? 'border-destructive' : ''}
               />
-              {errors.startDate && <p className="text-red-500 text-sm">{errors.startDate}</p>}
+              {errors.startDate && <p className="text-destructive text-sm">{errors.startDate}</p>}
             </div>
 
             <div className="space-y-2 md:col-span-1">
@@ -342,10 +342,10 @@ export function WorkExperienceForm() {
                   name="endDate"
                   value={newExperience.isCurrent ? '' : newExperience.endDate}
                   onChange={handleNewExperienceChange}
-                  className={errors.endDate ? 'border-red-500' : ''}
+                  className={errors.endDate ? 'border-destructive' : ''}
                   disabled={newExperience.isCurrent}
                 />
-                {errors.endDate && <p className="text-red-500 text-sm">{errors.endDate}</p>}
+                {errors.endDate && <p className="text-destructive text-sm">{errors.endDate}</p>}
 
                 <div className="flex items-center space-x-2">
                   <Checkbox
@@ -383,9 +383,9 @@ export function WorkExperienceForm() {
               value={newExperience.companyDescription}
               onChange={handleNewExperienceChange}
               placeholder="Briefly describe the company and its industry"
-              className={errors.companyDescription ? 'border-red-500' : ''}
+              className={errors.companyDescription ? 'border-destructive' : ''}
             />
-            {errors.companyDescription && <p className="text-red-500 text-sm">{errors.companyDescription}</p>}
+            {errors.companyDescription && <p className="text-destructive text-sm">{errors.companyDescription}</p>}
           </div>
 
           <div className="space-y-2 mb-4">

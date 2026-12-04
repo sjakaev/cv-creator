@@ -82,7 +82,7 @@ export function CertificatesForm() {
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-gray-500 italic">This section is optional. Add certificates if you have any.</p>
+      <p className="text-sm text-muted-foreground italic">This section is optional. Add certificates if you have any.</p>
       
       {/* Existing Certificates */}
       {certificates.map((certificate) => (
@@ -152,9 +152,9 @@ export function CertificatesForm() {
                 value={newCertificate.name}
                 onChange={handleNewCertificateChange}
                 placeholder="Advanced JavaScript Certification"
-                className={errors.name ? 'border-red-500' : ''}
+                className={errors.name ? 'border-destructive' : ''}
               />
-              {errors.name && <p className="text-red-500 text-sm">{errors.name}</p>}
+              {errors.name && <p className="text-destructive text-sm">{errors.name}</p>}
             </div>
             
             <div className="space-y-2">
@@ -165,9 +165,9 @@ export function CertificatesForm() {
                 value={newCertificate.issuer}
                 onChange={handleNewCertificateChange}
                 placeholder="Udemy"
-                className={errors.issuer ? 'border-red-500' : ''}
+                className={errors.issuer ? 'border-destructive' : ''}
               />
-              {errors.issuer && <p className="text-red-500 text-sm">{errors.issuer}</p>}
+              {errors.issuer && <p className="text-destructive text-sm">{errors.issuer}</p>}
             </div>
             
             <div className="space-y-2">
@@ -178,9 +178,9 @@ export function CertificatesForm() {
                 type="month"
                 value={newCertificate.date}
                 onChange={handleNewCertificateChange}
-                className={errors.date ? 'border-red-500' : ''}
+                className={errors.date ? 'border-destructive' : ''}
               />
-              {errors.date && <p className="text-red-500 text-sm">{errors.date}</p>}
+              {errors.date && <p className="text-destructive text-sm">{errors.date}</p>}
             </div>
             
             <div className="space-y-2">
