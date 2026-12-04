@@ -5,7 +5,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-A resume builder that runs entirely in the browser: fill in a form, watch a live PDF preview update next to it, and download a clean one-page-style CV. No backend, no sign-up — your data stays in `localStorage`.
+A resume and cover letter builder that runs entirely in the browser: fill in a form, watch a live PDF preview update next to it, and download a clean CV and a matching cover letter. No backend, no sign-up — your data stays in `localStorage`.
 
 **Live demo:** https://cv-creator-eu.netlify.app/
 
@@ -18,11 +18,16 @@ Three single-column templates — **Classic**, **Modern** and **Minimal** — re
 
 ![Classic, Modern and Minimal templates](docs/templates.png)
 
+A **cover letter** shares the CV's header and template, so both documents read as a set:
+
+![CV and matching cover letter in the Modern template](docs/cv-and-cover-letter.png)
+
 ## Features
 
 - **Live PDF preview** — the real PDF (not an HTML imitation) re-renders as you type, debounced to stay responsive.
 - **Three PDF templates** (Classic, Modern, Minimal), switchable instantly. All are single-column on purpose: one linear reading order is what ATS parsers and AI screeners extract most reliably — and a test renders every template to PDF and checks the extracted text order.
-- **One-click export** — the PDF is generated on demand and saved as `firstname_lastname_cv_YYYY-MM-DD.pdf`.
+- **Cover letter** — company, job title, recipient, greeting, body (paragraphs, `**bold**`, lists) and closing; name and contacts come from the CV, the signature is filled in automatically. Saved and exported together with the CV.
+- **One-click export** — the PDF is generated on demand and saved as `firstname_lastname_cv_YYYY-MM-DD.pdf` (or `…_cover_letter_…`).
 - **Sections:** personal info, summary, work experience with achievements, education, skills, certificates, languages.
 - **Lightweight Markdown** in Skills and Languages: `**bold**`, `*italic*`, `- lists`.
 - **Smart contacts** — paste a LinkedIn URL or just a username, `@telegram` or a `t.me` link; links in the PDF are clickable.
@@ -49,8 +54,8 @@ Three single-column templates — **Classic**, **Modern** and **Minimal** — re
 src/
 ├── app/                    # Next.js entry (layout, page, global styles)
 ├── components/
-│   ├── form/               # Editor tabs; one form component per CV section
-│   ├── pdf/                # Shared single-column layout + per-template themes, viewer, download
+│   ├── form/               # Editor: CV / cover letter switch, one form per CV section, letter form
+│   ├── pdf/                # CV and cover letter documents (shared header + per-template themes), viewer, download
 │   ├── preview/            # Preview panel (lazy-loads PDF code client-side)
 │   ├── layout/             # Resizable editor/preview split
 │   └── ui/                 # shadcn/ui primitives
