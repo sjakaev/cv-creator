@@ -1,6 +1,7 @@
 import type { Certificate, CVData, Education, Language, WorkExperience } from './types/cv';
 import { PRESENT, toMonthValue } from './cv-format';
 import { generateId } from './utils';
+import { isTemplateId, type TemplateId } from './templates';
 
 const APP_ID = 'cv-creator';
 const FILE_VERSION = 1;
@@ -10,11 +11,17 @@ export interface CVFile {
   app: typeof APP_ID;
   version: number;
   exportedAt: string;
+  template?: TemplateId;
   data: CVData;
 }
 
-export function serializeCV(data: CVData, now = new Date()): string {
-  const file: CVFile = { app: APP_ID, version: FILE_VERSION, exportedAt: now.toISOString(), data };
+export interface ParsedCVFile {
+  data: CVData;
+  template?: TemplateId;
+}
+
+export function serializeCV(data: CVData, template?: TemplateId, now = new Date()): string {
+  const file: CVFile = { app: APP_ID, version: FILE_VERSION, exportedAt: now.toISOString(), template, data };
   return JSON.stringify(file, null, 2);
 }
 
@@ -34,7 +41,7 @@ const month = (value: unknown): string => toMonthValue(str(value));
  * unknown fields are dropped, missing ones get empty defaults, ids are generated.
  * Throws CVImportError with a user-facing message when the file isn't a CV.
  */
-export function parseCVFile(text: string): CVData {
+export function parseCVFile(text: string): ParsedCVFile {
   let json: unknown;
   try {
     json = JSON.parse(text);
@@ -51,7 +58,11 @@ export function parseCVFile(text: string): CVData {
     throw new CVImportError('This file was created by a newer version of CV Creator.');
   }
 
-  const p = raw.personalInfo;
+  const template = isObject(json) && isTemplateId(json.template) ? json.template : undefined;
+  return { data: normalizeCV(raw, raw.personalInfo), template };
+}
+
+function normalizeCV(raw: Obj, p: Obj): CVData {
   const skills = isObject(raw.skills) ? raw.skills : {};
 
   return {
