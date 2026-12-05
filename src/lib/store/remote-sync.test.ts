@@ -24,14 +24,14 @@ afterEach(() => {
 
 describe('remote document', () => {
   it('loads the document into the store', async () => {
-    const file = serializeCV({ ...defaultCVData, summary: 'Remote summary' }, { template: 'minimal' });
+    const file = serializeCV({ ...defaultCVData, summary: 'Remote summary' }, { template: 'modern' });
     fetchMock.mockResolvedValue(ok(file));
 
     await openRemoteDocument('a/b');
 
     expect(fetchMock.mock.calls[0][0]).toBe('/../api/cv/documents/a%2Fb');
     expect(useCVStore.getState().data.summary).toBe('Remote summary');
-    expect(useCVStore.getState().template).toBe('minimal');
+    expect(useCVStore.getState().template).toBe('modern');
     // A document without a letter must not inherit the sample one.
     expect(useCVStore.getState().coverLetter).toEqual(emptyCoverLetter);
     expect(status()).toBe('saved');

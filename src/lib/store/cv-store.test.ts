@@ -18,6 +18,11 @@ describe('cv-store', () => {
     expect(migrated.data.certificates[0].date).toBe('2022-01');
   });
 
+  it('migrates a removed template (v1 "minimal") to the default', () => {
+    expect(migrateCVState({ data: defaultCVData, template: 'minimal' }, 1).template).toBe('classic');
+    expect(migrateCVState({ data: defaultCVData, template: 'modern' }, 1).template).toBe('modern');
+  });
+
   it('adds, updates and removes work experience', () => {
     const store = useCVStore.getState();
     store.resetCV();
@@ -56,15 +61,15 @@ describe('cv-store', () => {
 
   it('switches templates and keeps the choice on import unless the file sets one', () => {
     const store = useCVStore.getState();
-    store.setTemplate('minimal');
+    store.setTemplate('modern');
     store.importCV(defaultCVData);
-    expect(useCVStore.getState().template).toBe('minimal');
-
-    store.importCV(defaultCVData, 'modern');
     expect(useCVStore.getState().template).toBe('modern');
+
+    store.importCV(defaultCVData, 'classic');
+    expect(useCVStore.getState().template).toBe('classic');
 
     store.resetCV();
-    expect(useCVStore.getState().template).toBe('modern');
+    expect(useCVStore.getState().template).toBe('classic');
   });
 
   it('edits the cover letter, keeps it on import without one and resets it', () => {

@@ -3,7 +3,7 @@ import { createJSONStorage, persist, type StateStorage } from 'zustand/middlewar
 import type { CoverLetter, CVData, DocumentKind, Drafts, PersonalInfo, WorkExperience, Education, Certificate, Language } from '../types/cv';
 import { PRESENT, toMonthValue } from '../cv-format';
 import { generateId } from '../utils';
-import { DEFAULT_TEMPLATE, type TemplateId } from '../templates';
+import { DEFAULT_TEMPLATE, isTemplateId, type TemplateId } from '../templates';
 import { getRemoteDocumentId } from '../remote-document';
 
 // Sample CV shown on first visit and after reset
@@ -71,7 +71,7 @@ export const defaultCVData: CVData = {
     }
   ],
   skills: {
-    description: "**Programming Languages**\n- JavaScript/TypeScript\n- Python\n- Java\n- HTML/CSS\n\n**Frameworks & Libraries**\n- React/Next.js\n- Node.js\n- Express\n- Redux\n\n**Tools & Technologies**\n- Git/GitHub\n- Docker\n- AWS\n- CI/CD"
+    description: "**Languages:** JavaScript, TypeScript, Python, Java, HTML/CSS\n**Frameworks & libraries:** React, Next.js, Node.js, Express, Redux\n**Tools:** Git, GitHub Actions, Docker, AWS, CI/CD"
   },
   certificates: [
     {
@@ -142,7 +142,7 @@ const fixDates = <T extends DatedItem>(item: T): T => ({
 
 /** Upgrades data saved in localStorage by older app versions. */
 export function migrateCVState(persisted: unknown, version: number) {
-  const state = persisted as { data?: CVData };
+  const state = persisted as { data?: CVData; template?: unknown };
   // v0 stored sample dates as YYYY-MM-DD, which <input type="month"> can't display.
   if (version < 1 && state?.data) {
     state.data = {
@@ -153,7 +153,11 @@ export function migrateCVState(persisted: unknown, version: number) {
       certificates: (state.data.certificates ?? []).map(fixDates),
     };
   }
-  return state as { data: CVData };
+  // v2 removed the "minimal" template; fall back to the default for any unknown id.
+  if (version < 2 && state && state.template !== undefined && !isTemplateId(state.template)) {
+    state.template = DEFAULT_TEMPLATE;
+  }
+  return state as { data: CVData; template?: TemplateId };
 }
 
 interface CVStore {
@@ -446,7 +450,7 @@ export const useCVStore = create<CVStore>()(
     }),
     {
       name: 'cv-storage',
-      version: 1,
+      version: 2,
       partialize: (state) => ({
         data: state.data,
         drafts: state.drafts,

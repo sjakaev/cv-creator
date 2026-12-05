@@ -1,9 +1,10 @@
 import path from 'node:path';
-import { renderToBuffer } from '@react-pdf/renderer';
+import { pdf, renderToBuffer } from '@react-pdf/renderer';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CoverLetterDocument, CVDocument } from './CVDocument';
 import { registerFonts } from './fonts';
+import { THEMES, type SectionId } from './themes';
 import { defaultCoverLetter, defaultCVData, emptyCoverLetter } from '@/lib/store/cv-store';
 import { TEMPLATES } from '@/lib/templates';
 import type { CVData } from '@/lib/types/cv';
@@ -69,27 +70,43 @@ describe.each(TEMPLATES.map((t) => t.id))('%s template', (template) => {
   it('keeps every section and entry in a single linear reading order', async () => {
     const { text } = await renderAndExtract(defaultCVData, template);
 
+    const sectionText: Record<SectionId, string[]> = {
+      summary: ['Summary', 'Experienced software engineer'],
+      experience: [
+        'Professional Experience',
+        'Tech Solutions Inc.',
+        'Led a team of 5 developers',
+        'Optimized application performance',
+        'WebApp Studios',
+        'Developed responsive web applications',
+      ],
+      education: ['Education', 'Massachusetts Institute of Technology', 'University of California, Berkeley'],
+      skills: ['Skills', 'Frameworks & libraries:', 'React, Next.js'],
+      certificates: ['Certificates', 'AWS Certified Solutions Architect'],
+      languages: ['Languages', 'English: C1'],
+    };
+
     expectInOrder(text, [
       'John Smith',
       'Senior Software Engineer',
       'john.smith@example.com',
-      'Summary',
-      'Professional Experience',
-      'Tech Solutions Inc.',
-      'Led a team of 5 developers',
-      'Optimized application performance',
-      'WebApp Studios',
-      'Developed responsive web applications',
-      'Education',
-      'Massachusetts Institute of Technology',
-      'University of California, Berkeley',
-      'Skills',
-      'JavaScript/TypeScript',
-      'Certificates',
-      'AWS Certified Solutions Architect',
-      'Languages',
-      'English: C1',
+      ...THEMES[template].sectionOrder.flatMap((id) => sectionText[id]),
     ]);
+  });
+
+  it('renders "#" achievements as subheadings without the marker', async () => {
+    const cv: CVData = {
+      ...defaultCVData,
+      workExperience: [
+        {
+          ...defaultCVData.workExperience[0],
+          achievements: ['# AI automation', 'Built a triage agent', '# Platform', 'Migrated the shop'],
+        },
+      ],
+    };
+    const { text } = await renderAndExtract(cv, template);
+    expectInOrder(text, ['AI automation', 'Built a triage agent', 'Platform', 'Migrated the shop']);
+    expect(text).not.toContain('#');
   });
 
   it('renders an empty CV without errors', async () => {
@@ -101,6 +118,40 @@ describe.each(TEMPLATES.map((t) => t.id))('%s template', (template) => {
     const { pages, text } = await renderAndExtract(longCV, template);
     expect(pages).toBeGreaterThan(1);
     expectInOrder(text, ['Иван Петров', 'Company 0', 'Achievement 0.4', 'Company 9', 'Achievement 9.4', 'Languages']);
+  });
+});
+
+/** pdf().toBuffer() resolves to a stream in Node; collect it. */
+async function instanceToBuffer(instance: ReturnType<typeof pdf>) {
+  const chunks: Buffer[] = [];
+  for await (const chunk of (await instance.toBuffer()) as AsyncIterable<Buffer>) chunks.push(chunk);
+  return Buffer.concat(chunks);
+}
+
+describe('live template switching', () => {
+  // The preview re-renders the same document instance; sections that change order must not duplicate.
+  it('re-renders cleanly when switching Classic → Modern → Classic', async () => {
+    const instance = pdf(<CVDocument data={defaultCVData} template="classic" />);
+    instance.updateContainer(<CVDocument data={defaultCVData} template="modern" />);
+    const modern = await extractText(await instanceToBuffer(instance));
+    const count = (text: string, needle: string) => squash(text).split(squash(needle)).length - 1;
+
+    expect(count(modern.text, 'Professional Experience')).toBe(1);
+    expect(count(modern.text, 'Education')).toBe(1);
+    expectInOrder(modern.text, ['Summary', 'Skills', 'Professional Experience', 'Education']);
+
+    instance.updateContainer(<CVDocument data={defaultCVData} template="classic" />);
+    const classic = await extractText(await instanceToBuffer(instance));
+    expect(count(classic.text, 'Professional Experience')).toBe(1);
+    expectInOrder(classic.text, ['Summary', 'Professional Experience', 'Education', 'Skills']);
+  });
+});
+
+describe('modern template specifics', () => {
+  it('uses "Role | Company", long month names and one-line languages', async () => {
+    const { text } = await renderAndExtract(defaultCVData, 'modern');
+    expectInOrder(text, ['Senior Frontend Developer | Tech Solutions Inc.', 'March 2020 – Present']);
+    expectInOrder(text, ['English: C1 (advanced) • German: A2 (pre-intermediate) • Spanish: B1']);
   });
 });
 
