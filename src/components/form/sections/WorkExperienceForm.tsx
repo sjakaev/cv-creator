@@ -242,7 +242,7 @@ export function WorkExperienceForm() {
 
             <div className="space-y-2">
               <div className="flex justify-between items-center">
-                <Label>Achievements</Label>
+                <Label>Achievements <span className="ml-2 text-xs font-normal text-muted-foreground">tip: start a line with # to make it a subheading</span></Label>
                 <Button
                   variant="outline"
                   size="sm"
@@ -257,7 +257,7 @@ export function WorkExperienceForm() {
                   <Textarea
                     value={achievement}
                     onChange={(e) => handleExperienceAchievementChange(experience.id, index, e.target.value)}
-                    placeholder="Describe your achievement..."
+                    placeholder="Describe your achievement… (start with # for a subheading)"
                   />
                   <Button
                     variant="ghost"
@@ -377,7 +377,7 @@ export function WorkExperienceForm() {
 
           <div className="space-y-2 mb-4">
             <div className="flex justify-between items-center">
-              <Label>Achievements</Label>
+              <Label>Achievements <span className="ml-2 text-xs font-normal text-muted-foreground">tip: start a line with # to make it a subheading</span></Label>
               <Button
                 variant="outline"
                 size="sm"
@@ -392,7 +392,7 @@ export function WorkExperienceForm() {
                 <Textarea
                   value={achievement}
                   onChange={(e) => handleNewAchievementChange(index, e.target.value)}
-                  placeholder="Describe your achievement..."
+                  placeholder="Describe your achievement… (start with # for a subheading)"
                 />
                 <Button
                   variant="ghost"

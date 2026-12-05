@@ -23,11 +23,11 @@ export function SkillsForm() {
               id="skills"
               value={skills.description}
               onChange={handleSkillsChange}
-              placeholder="Your skills..."
+              placeholder={"**Frontend:** TypeScript, React, Next.js\n**Backend:** Node.js, PostgreSQL"}
               className="min-h-[250px] font-mono"
             />
             <p className="text-sm text-muted-foreground">
-              Markdown formatting is supported: <span className="font-mono">**bold**</span>, <span className="font-mono">*underlined*</span> (instead of italic), <span className="font-mono">- lists</span>.
+              One category per line works best, e.g. <span className="font-mono">**Frontend:** TypeScript, React</span>. Also supported: <span className="font-mono">*italic*</span> and <span className="font-mono">- lists</span>.
             </p>
           </div>
         </div>
