@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:server": "BUILD_TARGET=server next build && cp -r public .next/standalone/public && cp -r .next/static .next/standalone/.next/static",
     "start": "npx serve out",
+    "start:server": "node .next/standalone/server.js",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
