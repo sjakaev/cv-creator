@@ -22,3 +22,22 @@ it('keeps the text of later documents extractable after a Cyrillic one', async (
 
   expect(text).toContain('Re: Frontend Developer');
 });
+
+// Same check for the Modern template's own font family (PT Sans).
+it('keeps Modern (PT Sans) text extractable after a Cyrillic Modern document', async () => {
+  const cyrillic = { firstName: 'Пётр', lastName: 'Орехов', position: 'Разработчик', country: '', city: '', phone: '', email: '' };
+  await post({ kind: 'cv', template: 'modern', data: { personalInfo: cyrillic } });
+
+  const response = await post({
+    kind: 'letter',
+    template: 'modern',
+    data: { personalInfo: { firstName: 'John', lastName: 'Smith' } },
+    coverLetter: { jobTitle: 'Frontend Developer', closing: 'Sincerely, operator' },
+  });
+  const pdf = await getDocument({ data: new Uint8Array(await response.arrayBuffer()), useSystemFonts: false }).promise;
+  const content = await (await pdf.getPage(1)).getTextContent();
+  const text = content.items.map((item) => ('str' in item ? item.str : '')).join(' ');
+
+  expect(text).toContain('Re: Frontend Developer');
+  expect(text).toContain('Sincerely, operator');
+});

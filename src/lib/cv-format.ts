@@ -3,24 +3,34 @@ import type { CVData, PersonalInfo } from './types/cv';
 export const PRESENT = 'Present';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const LONG_MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+export type MonthStyle = 'short' | 'long';
 
 /**
- * Formats "YYYY-MM" / "YYYY-MM-DD" as "Mar 2020".
+ * Formats "YYYY-MM" / "YYYY-MM-DD" as "Mar 2020" (or "March 2020" with the long style).
  * Parsed manually: `new Date('2020-03')` is UTC and shifts the month in western time zones.
  */
-export function formatDate(value: string | undefined): string {
+export function formatDate(value: string | undefined, monthStyle: MonthStyle = 'short'): string {
   if (!value) return '';
   if (value === PRESENT) return PRESENT;
 
   const match = /^(\d{4})-(\d{2})/.exec(value);
   if (!match) return value;
 
-  const month = MONTHS[Number(match[2]) - 1];
+  const month = (monthStyle === 'long' ? LONG_MONTHS : MONTHS)[Number(match[2]) - 1];
   return month ? `${month} ${match[1]}` : value;
 }
 
-export function formatDateRange(start: string | undefined, end: string | undefined): string {
-  return [formatDate(start), formatDate(end)].filter(Boolean).join(' – ');
+export function formatDateRange(
+  start: string | undefined,
+  end: string | undefined,
+  monthStyle: MonthStyle = 'short',
+): string {
+  return [formatDate(start, monthStyle), formatDate(end, monthStyle)].filter(Boolean).join(' – ');
 }
 
 /** Normalizes "YYYY-MM-DD" to the "YYYY-MM" format used by <input type="month">. */

@@ -19,6 +19,11 @@ describe('formatDate', () => {
     expect(formatDate('2020-01-01')).toBe('Jan 2020');
   });
 
+  it('supports long month names', () => {
+    expect(formatDate('2022-09', 'long')).toBe('September 2022');
+    expect(formatDateRange('2022-09', 'Present', 'long')).toBe('September 2022 – Present');
+  });
+
   it('passes through Present, empty and free-form values', () => {
     expect(formatDate('Present')).toBe('Present');
     expect(formatDate('')).toBe('');
