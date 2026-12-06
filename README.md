@@ -1,7 +1,7 @@
 # CV Creator
 
 [![CI](https://github.com/sjakaev/cv-creator/actions/workflows/ci.yml/badge.svg)](https://github.com/sjakaev/cv-creator/actions/workflows/ci.yml)
-![Next.js](https://img.shields.io/badge/Next.js-14-black)
+![Next.js](https://img.shields.io/badge/Next.js-16-black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
@@ -47,7 +47,7 @@ A **cover letter** shares the CV's header and template, so both documents read a
 
 | Area | Choice |
 | --- | --- |
-| Framework | Next.js 14 (App Router, static export), React 18, TypeScript (strict) |
+| Framework | Next.js 16 (App Router, Turbopack, static export), React 19, TypeScript (strict) |
 | State | Zustand + `persist` middleware |
 | PDF | `@react-pdf/renderer` |
 | UI | Tailwind CSS, shadcn/ui (Radix primitives), lucide icons |
