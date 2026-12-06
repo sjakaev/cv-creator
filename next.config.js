@@ -11,11 +11,6 @@ const nextConfig = {
   basePath,
   // Client code needs the prefix for files in public/ (PDF fonts) and the documents API.
   env: { NEXT_PUBLIC_BASE_PATH: basePath },
-  webpack: (config) => {
-    // https://github.com/diegomura/react-pdf/issues/1029
-    config.resolve.alias.canvas = false;
-    return config;
-  },
 };
 
 module.exports = nextConfig;
