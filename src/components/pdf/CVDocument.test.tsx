@@ -147,6 +147,18 @@ describe('live template switching', () => {
   });
 });
 
+describe('live reordering', () => {
+  it.each(['workExperience', 'education', 'certificates'] as const)('swaps %s without duplicating entries', async (list) => {
+    const before: CVData = { ...defaultCVData };
+    const after: CVData = { ...defaultCVData, [list]: [...defaultCVData[list]].reverse() };
+    const instance = pdf(<CVDocument data={before} template="modern" />);
+    instance.updateContainer(<CVDocument data={after} template="modern" />);
+
+    const { text } = await extractText(await instanceToBuffer(instance));
+    expect(squash(text)).toBe(squash((await renderAndExtract(after, 'modern')).text));
+  });
+});
+
 describe('modern template specifics', () => {
   it('uses "Role | Company", long month names and one-line languages', async () => {
     const { text } = await renderAndExtract(defaultCVData, 'modern');
