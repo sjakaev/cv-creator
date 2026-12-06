@@ -1,13 +1,18 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { PDFViewer } from '@react-pdf/renderer';
+import { COMPACT_QUERY, useMediaQuery } from '@/lib/use-media-query';
 import { PdfDocument } from './CVDocument';
 import { registerFonts } from './fonts';
 import type { CoverLetter, CVData, DocumentKind } from '@/lib/types/cv';
 import type { TemplateId } from '@/lib/templates';
 
 registerFonts();
+
+// pdf.js is heavy, and desktop browsers don't need it.
+const CanvasPreview = dynamic(() => import('./CanvasPreview').then((module) => module.CanvasPreview), { ssr: false });
 
 const RENDER_DELAY_MS = 400;
 
@@ -35,9 +40,22 @@ const CVPreview: React.FC<CVPreviewProps> = ({ kind, data, coverLetter, template
   const content = useMemo(() => ({ data, coverLetter }), [data, coverLetter]);
   const debounced = useDebouncedValue(content, RENDER_DELAY_MS);
 
+  const touchDevice = useMediaQuery('(pointer: coarse)');
+  const compact = useMediaQuery(COMPACT_QUERY);
+
+  const document = useMemo(
+    () => <PdfDocument kind={kind} data={debounced.data} coverLetter={debounced.coverLetter} template={template} />,
+    [kind, debounced, template],
+  );
+
+  // This component is client-only (next/dynamic with ssr: false), so navigator is always there.
+  if (touchDevice || compact || navigator.pdfViewerEnabled === false) {
+    return <CanvasPreview document={document} label={kind === 'letter' ? 'Cover letter' : 'CV'} />;
+  }
+
   return (
     <PDFViewer width="100%" height="100%" className="border-0">
-      <PdfDocument kind={kind} data={debounced.data} coverLetter={debounced.coverLetter} template={template} />
+      {document}
     </PDFViewer>
   );
 };

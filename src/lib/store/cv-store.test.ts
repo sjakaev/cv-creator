@@ -88,4 +88,23 @@ describe('cv-store', () => {
     expect(useCVStore.getState().coverLetter).toEqual(defaultCoverLetter);
     expect(useCVStore.getState().documentKind).toBe('letter');
   });
+
+  it.each(['workExperience', 'education', 'certificates'] as const)('moves entries in %s and ignores impossible moves', (list) => {
+    const store = useCVStore.getState();
+    store.resetCV();
+    const [first, second] = defaultCVData[list].map((entry) => entry.id);
+    const ids = () => useCVStore.getState().data[list].map((entry) => entry.id);
+
+    store.moveEntry(list, second, -1);
+    expect(ids()).toEqual([second, first]);
+
+    const before = useCVStore.getState().data;
+    store.moveEntry(list, second, -1);
+    store.moveEntry(list, first, 1);
+    store.moveEntry(list, 'missing', 1);
+    expect(useCVStore.getState().data).toBe(before);
+
+    store.moveEntry(list, second, 1);
+    expect(ids()).toEqual([first, second]);
+  });
 });

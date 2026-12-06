@@ -201,8 +201,9 @@ export function CVDocument({ data, template }: CVDocumentProps) {
     experience: workExperience.length > 0 ? (
       <>
         <SectionTitle s={s}>Professional Experience</SectionTitle>
-        {workExperience.map((job) => (
-          <View key={job.id} style={s.item}>
+        {/* Positional keys on purpose: react-pdf's reconciler duplicates children that move, and entries can be reordered. */}
+        {workExperience.map((job, index) => (
+          <View key={index} style={s.item}>
             <EntryHeader
               primary={theme.roleFirst ? job.position : job.company}
               secondary={theme.roleFirst ? job.company : job.position}
@@ -221,8 +222,8 @@ export function CVDocument({ data, template }: CVDocumentProps) {
     education: education.length > 0 ? (
       <>
         <SectionTitle s={s}>Education</SectionTitle>
-        {education.map((edu) => (
-          <View key={edu.id} style={s.item} wrap={false}>
+        {education.map((edu, index) => (
+          <View key={index} style={s.item} wrap={false}>
             <EntryHeader
               primary={edu.specialization}
               secondary={edu.university}
@@ -246,8 +247,8 @@ export function CVDocument({ data, template }: CVDocumentProps) {
     certificates: certificates.length > 0 ? (
       <>
         <SectionTitle s={s}>Certificates</SectionTitle>
-        {certificates.map((cert) => (
-          <Text key={cert.id} style={s.paragraph}>
+        {certificates.map((cert, index) => (
+          <Text key={index} style={s.paragraph}>
             {/^https?:\/\//i.test(cert.url ?? '') ? (
               <Link src={cert.url!} style={[s.bold, s.link]}>
                 {cert.name}

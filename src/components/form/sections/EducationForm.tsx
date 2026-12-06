@@ -7,12 +7,12 @@ import { PRESENT } from '@/lib/cv-format';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { EntryActions } from '@/components/form/EntryActions';
 import { Card, CardContent } from '@/components/ui/card';
-import { Trash } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 
 export function EducationForm() {
-  const { data, addEducation, updateEducation, removeEducation } = useCVStore();
+  const { data, addEducation, updateEducation, removeEducation, moveEntry } = useCVStore();
   const { education } = data;
 
   // Draft lives in the persisted store, so it survives reloads and tab switches.
@@ -109,39 +109,39 @@ export function EducationForm() {
   return (
     <div className="space-y-6">
       {/* Existing Education */}
-      {education.map((edu) => (
-        <Card key={edu.id} className="relative">
-          <Button
-            variant="destructive"
-            size="icon"
-            className="absolute top-2 right-2 h-8 w-8"
-            onClick={() => removeEducation(edu.id)}
-            aria-label="Remove education"
-          >
-            <Trash className="h-4 w-4" />
-          </Button>
-
-          <CardContent className="pt-6">
+      {education.map((edu, index) => (
+        <Card key={edu.id} role="group" aria-label={edu.specialization || 'Education'}>
+          <CardContent className="pt-4">
+            <EntryActions
+              name={edu.specialization || 'Education'}
+              isFirst={index === 0}
+              isLast={index === education.length - 1}
+              onMove={(step) => moveEntry('education', edu.id, step)}
+              onRemove={() => removeEducation(edu.id)}
+            />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2 md:col-span-1">
-                <Label>Specialization/Degree</Label>
+                <Label htmlFor={`edu-degree-${edu.id}`}>Specialization/Degree</Label>
                 <Input
+                  id={`edu-degree-${edu.id}`}
                   value={edu.specialization}
                   onChange={(e) => handleEducationChange(edu.id, 'specialization', e.target.value)}
                 />
               </div>
 
               <div className="space-y-2 md:col-span-1">
-                <Label>University/Institution</Label>
+                <Label htmlFor={`edu-university-${edu.id}`}>University/Institution</Label>
                 <Input
+                  id={`edu-university-${edu.id}`}
                   value={edu.university}
                   onChange={(e) => handleEducationChange(edu.id, 'university', e.target.value)}
                 />
               </div>
 
               <div className="space-y-2 md:col-span-1">
-                <Label>Start Date</Label>
+                <Label htmlFor={`edu-start-${edu.id}`}>Start Date</Label>
                 <Input
+                  id={`edu-start-${edu.id}`}
                   type="month"
                   value={edu.startDate}
                   onChange={(e) => handleEducationChange(edu.id, 'startDate', e.target.value)}
@@ -149,9 +149,10 @@ export function EducationForm() {
               </div>
 
               <div className="space-y-2 md:col-span-1">
-                <Label>End Date</Label>
+                <Label htmlFor={`edu-end-${edu.id}`}>End Date</Label>
                 <div className="flex flex-col gap-2">
                   <Input
+                    id={`edu-end-${edu.id}`}
                     type="month"
                     value={edu.endDate !== PRESENT ? edu.endDate : ''}
                     onChange={(e) => handleEducationChange(edu.id, 'endDate', e.target.value)}
@@ -174,8 +175,9 @@ export function EducationForm() {
               </div>
 
               <div className="space-y-2 md:col-span-2">
-                <Label>Location</Label>
+                <Label htmlFor={`edu-location-${edu.id}`}>Location</Label>
                 <Input
+                  id={`edu-location-${edu.id}`}
                   value={edu.location || ''}
                   onChange={(e) => handleEducationChange(edu.id, 'location', e.target.value)}
                   placeholder="e.g. Berkeley, CA"
