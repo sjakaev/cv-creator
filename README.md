@@ -41,7 +41,10 @@ A **cover letter** shares the CV's header and template, so both documents read a
 - **Resilient preview** — if the PDF engine fails to load, only the preview shows an error; the form and data keep working.
 - **Unicode-ready** — self-hosted Roboto and PT Sans (OFL) fonts with Latin and Cyrillic glyphs.
 - **Light and dark themes** that follow the OS setting automatically.
-- **Resizable split view**, stacked layout on mobile.
+- **Works on phones** — Edit / Preview switch, and every PDF page is drawn with pdf.js instead of relying on the browser's PDF viewer.
+- **Reorderable entries** — move jobs, education and certificates up or down.
+- **Accessible forms** — every field is labelled; switches and entry buttons work from the keyboard.
+- **Resizable split view** on desktop.
 
 ## Tech stack
 
