@@ -160,6 +160,8 @@ export function migrateCVState(persisted: unknown, version: number) {
   return state as { data: CVData; template?: TemplateId };
 }
 
+export type EntryList = 'workExperience' | 'education' | 'certificates';
+
 interface CVStore {
   data: CVData;
   drafts: Drafts;
@@ -177,6 +179,9 @@ interface CVStore {
 
   // Replace the whole CV (JSON import); keeps the current template / letter unless the file has them
   importCV: (data: CVData, template?: TemplateId, coverLetter?: CoverLetter) => void;
+
+  // Move an entry one place up (-1) or down (1) in its list
+  moveEntry: (list: EntryList, id: string, step: -1 | 1) => void;
 
   // Personal Info actions
   updatePersonalInfo: (info: Partial<PersonalInfo>) => void;
@@ -249,6 +254,15 @@ export const useCVStore = create<CVStore>()(
         template: template ?? state.template,
         coverLetter: coverLetter ?? state.coverLetter
       })),
+
+      moveEntry: (list, id, step) => set((state) => {
+        const entries: { id: string }[] = [...state.data[list]];
+        const from = entries.findIndex((entry) => entry.id === id);
+        const to = from + step;
+        if (from === -1 || to < 0 || to >= entries.length) return state;
+        [entries[from], entries[to]] = [entries[to], entries[from]];
+        return { data: { ...state.data, [list]: entries } };
+      }),
 
       // Personal Info actions
       updatePersonalInfo: (info) => set((state) => ({

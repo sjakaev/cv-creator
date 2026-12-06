@@ -6,11 +6,11 @@ import type { CertificateDraft } from '@/lib/types/cv';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { EntryActions } from '@/components/form/EntryActions';
 import { Card, CardContent } from '@/components/ui/card';
-import { Trash } from 'lucide-react';
 
 export function CertificatesForm() {
-  const { data, addCertificate, updateCertificate, removeCertificate } = useCVStore();
+  const { data, addCertificate, updateCertificate, removeCertificate, moveEntry } = useCVStore();
   const { certificates } = data;
   
   // Draft lives in the persisted store, so it survives reloads and tab switches.
@@ -80,39 +80,39 @@ export function CertificatesForm() {
       <p className="text-sm text-muted-foreground italic">This section is optional. Add certificates if you have any.</p>
       
       {/* Existing Certificates */}
-      {certificates.map((certificate) => (
-        <Card key={certificate.id} className="relative">
-          <Button 
-            variant="destructive" 
-            size="icon" 
-            className="absolute top-2 right-2 h-8 w-8"
-            onClick={() => removeCertificate(certificate.id)}
-            aria-label="Remove certificate"
-          >
-            <Trash className="h-4 w-4" />
-          </Button>
-          
-          <CardContent className="pt-6">
+      {certificates.map((certificate, index) => (
+        <Card key={certificate.id} role="group" aria-label={certificate.name || 'Certificate'}>
+          <CardContent className="pt-4">
+            <EntryActions
+              name={certificate.name || 'Certificate'}
+              isFirst={index === 0}
+              isLast={index === certificates.length - 1}
+              onMove={(step) => moveEntry('certificates', certificate.id, step)}
+              onRemove={() => removeCertificate(certificate.id)}
+            />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Certificate Name</Label>
+                <Label htmlFor={`cert-name-${certificate.id}`}>Certificate Name</Label>
                 <Input
+                  id={`cert-name-${certificate.id}`}
                   value={certificate.name}
                   onChange={(e) => handleCertificateChange(certificate.id, 'name', e.target.value)}
                 />
               </div>
               
               <div className="space-y-2">
-                <Label>Issuing Organization</Label>
+                <Label htmlFor={`cert-issuer-${certificate.id}`}>Issuing Organization</Label>
                 <Input
+                  id={`cert-issuer-${certificate.id}`}
                   value={certificate.issuer}
                   onChange={(e) => handleCertificateChange(certificate.id, 'issuer', e.target.value)}
                 />
               </div>
               
               <div className="space-y-2">
-                <Label>Date</Label>
+                <Label htmlFor={`cert-date-${certificate.id}`}>Date</Label>
                 <Input
+                  id={`cert-date-${certificate.id}`}
                   type="month"
                   value={certificate.date}
                   onChange={(e) => handleCertificateChange(certificate.id, 'date', e.target.value)}
@@ -120,8 +120,9 @@ export function CertificatesForm() {
               </div>
               
               <div className="space-y-2">
-                <Label>URL (optional)</Label>
+                <Label htmlFor={`cert-url-${certificate.id}`}>URL (optional)</Label>
                 <Input
+                  id={`cert-url-${certificate.id}`}
                   type="url"
                   value={certificate.url || ''}
                   onChange={(e) => handleCertificateChange(certificate.id, 'url', e.target.value)}

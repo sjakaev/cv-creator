@@ -8,12 +8,13 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
+import { EntryActions } from '@/components/form/EntryActions';
 import { Card, CardContent } from '@/components/ui/card';
-import { Plus, Trash, X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 
 export function WorkExperienceForm() {
-  const { data, addWorkExperience, updateWorkExperience, removeWorkExperience, addAchievement, updateAchievement, removeAchievement } = useCVStore();
+  const { data, addWorkExperience, updateWorkExperience, removeWorkExperience, addAchievement, updateAchievement, removeAchievement, moveEntry } = useCVStore();
   const { workExperience } = data;
 
   // Draft lives in the persisted store, so it survives reloads and tab switches.
@@ -158,39 +159,39 @@ export function WorkExperienceForm() {
   return (
     <div className="space-y-6">
       {/* Existing Work Experience */}
-      {workExperience.map((experience) => (
-        <Card key={experience.id} className="relative">
-          <Button
-            variant="destructive"
-            size="icon"
-            className="absolute top-2 right-2 h-8 w-8"
-            onClick={() => removeWorkExperience(experience.id)}
-            aria-label="Remove work experience"
-          >
-            <Trash className="h-4 w-4" />
-          </Button>
-
-          <CardContent className="pt-6">
+      {workExperience.map((experience, index) => (
+        <Card key={experience.id} role="group" aria-label={experience.company || 'Work experience'}>
+          <CardContent className="pt-4">
+            <EntryActions
+              name={experience.company || 'Work experience'}
+              isFirst={index === 0}
+              isLast={index === workExperience.length - 1}
+              onMove={(step) => moveEntry('workExperience', experience.id, step)}
+              onRemove={() => removeWorkExperience(experience.id)}
+            />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
               <div className="space-y-2 md:col-span-1">
-                <Label>Company</Label>
+                <Label htmlFor={`job-company-${experience.id}`}>Company</Label>
                 <Input
+                  id={`job-company-${experience.id}`}
                   value={experience.company}
                   onChange={(e) => handleExperienceChange(experience.id, 'company', e.target.value)}
                 />
               </div>
 
               <div className="space-y-2 md:col-span-1">
-                <Label>Position</Label>
+                <Label htmlFor={`job-position-${experience.id}`}>Position</Label>
                 <Input
+                  id={`job-position-${experience.id}`}
                   value={experience.position}
                   onChange={(e) => handleExperienceChange(experience.id, 'position', e.target.value)}
                 />
               </div>
 
               <div className="space-y-2 md:col-span-1">
-                <Label>Start Date</Label>
+                <Label htmlFor={`job-start-${experience.id}`}>Start Date</Label>
                 <Input
+                  id={`job-start-${experience.id}`}
                   type="month"
                   value={experience.startDate}
                   onChange={(e) => handleExperienceChange(experience.id, 'startDate', e.target.value)}
@@ -198,9 +199,10 @@ export function WorkExperienceForm() {
               </div>
 
               <div className="space-y-2 md:col-span-1">
-                <Label>End Date</Label>
+                <Label htmlFor={`job-end-${experience.id}`}>End Date</Label>
                 <div className="flex flex-col gap-2">
                   <Input
+                    id={`job-end-${experience.id}`}
                     type="month"
                     value={experience.endDate !== PRESENT ? experience.endDate : ''}
                     onChange={(e) => handleExperienceChange(experience.id, 'endDate', e.target.value)}
@@ -223,8 +225,9 @@ export function WorkExperienceForm() {
               </div>
 
               <div className="space-y-2 md:col-span-2">
-                <Label>Location</Label>
+                <Label htmlFor={`job-location-${experience.id}`}>Location</Label>
                 <Input
+                  id={`job-location-${experience.id}`}
                   value={experience.location || ''}
                   onChange={(e) => handleExperienceChange(experience.id, 'location', e.target.value)}
                   placeholder="e.g. San Francisco, CA"
@@ -233,8 +236,9 @@ export function WorkExperienceForm() {
             </div>
 
             <div className="space-y-2 mb-4">
-              <Label>Company Description</Label>
+              <Label htmlFor={`job-description-${experience.id}`}>Company Description</Label>
               <Textarea
+                id={`job-description-${experience.id}`}
                 value={experience.companyDescription}
                 onChange={(e) => handleExperienceChange(experience.id, 'companyDescription', e.target.value)}
               />
@@ -242,7 +246,7 @@ export function WorkExperienceForm() {
 
             <div className="space-y-2">
               <div className="flex justify-between items-center">
-                <Label>Achievements <span className="ml-2 text-xs font-normal text-muted-foreground">tip: start a line with # to make it a subheading</span></Label>
+                <p className="text-sm font-medium leading-none">Achievements <span className="ml-2 text-xs font-normal text-muted-foreground">tip: start a line with # to make it a subheading</span></p>
                 <Button
                   variant="outline"
                   size="sm"
@@ -252,18 +256,19 @@ export function WorkExperienceForm() {
                 </Button>
               </div>
 
-              {experience.achievements.map((achievement, index) => (
-                <div key={index} className="flex gap-2">
+              {experience.achievements.map((achievement, i) => (
+                <div key={i} className="flex gap-2">
                   <Textarea
+                    aria-label={`Achievement ${i + 1}`}
                     value={achievement}
-                    onChange={(e) => handleExperienceAchievementChange(experience.id, index, e.target.value)}
+                    onChange={(e) => handleExperienceAchievementChange(experience.id, i, e.target.value)}
                     placeholder="Describe your achievement… (start with # for a subheading)"
                   />
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => handleRemoveExperienceAchievement(experience.id, index)}
-                    aria-label="Remove achievement"
+                    onClick={() => handleRemoveExperienceAchievement(experience.id, i)}
+                    aria-label={`Remove achievement ${i + 1}`}
                     disabled={experience.achievements.length <= 1}
                   >
                     <X className="h-4 w-4" />
@@ -377,7 +382,7 @@ export function WorkExperienceForm() {
 
           <div className="space-y-2 mb-4">
             <div className="flex justify-between items-center">
-              <Label>Achievements <span className="ml-2 text-xs font-normal text-muted-foreground">tip: start a line with # to make it a subheading</span></Label>
+              <p className="text-sm font-medium leading-none">Achievements <span className="ml-2 text-xs font-normal text-muted-foreground">tip: start a line with # to make it a subheading</span></p>
               <Button
                 variant="outline"
                 size="sm"
@@ -390,6 +395,7 @@ export function WorkExperienceForm() {
             {newExperience.achievements.map((achievement, index) => (
               <div key={index} className="flex gap-2">
                 <Textarea
+                  aria-label={`Achievement ${index + 1}`}
                   value={achievement}
                   onChange={(e) => handleNewAchievementChange(index, e.target.value)}
                   placeholder="Describe your achievement… (start with # for a subheading)"
@@ -398,7 +404,7 @@ export function WorkExperienceForm() {
                   variant="ghost"
                   size="icon"
                   onClick={() => handleRemoveNewAchievement(index)}
-                  aria-label="Remove achievement"
+                  aria-label={`Remove achievement ${index + 1}`}
                   disabled={newExperience.achievements.length <= 1}
                 >
                   <X className="h-4 w-4" />
