@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Plus, Trash } from 'lucide-react';
+import { Trash } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 
 export function EducationForm() {
