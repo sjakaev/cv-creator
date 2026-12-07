@@ -30,7 +30,7 @@ A **cover letter** shares the CV's header and template, so both documents read a
   - *Modern* — PT Sans, dark-gray text, ruled headings, skills before experience, `Role | Company` entries with full month names, one-line languages.
 
   Both are single-column on purpose: one linear reading order is what ATS parsers and AI screeners extract most reliably — and a test renders every template to PDF and checks the extracted text order.
-- **Five fonts** — Roboto, PT Sans, Inter, Noto Serif and PT Serif, all with Cyrillic; or leave it to the template.
+- **Six fonts** — Roboto, PT Sans, Fira Sans, Inter, Noto Serif and PT Serif, all with Cyrillic; or leave it to the template.
 - **Grouped achievements** — start an achievement with `#` to turn it into a subheading for the bullets below it.
 - **Cover letter** — company, job title, recipient, greeting, body (paragraphs, `**bold**`, lists) and closing; name and contacts come from the CV, the signature is filled in automatically. Saved and exported together with the CV.
 - **One-click export** — the PDF is generated on demand and saved as `firstname_lastname_cv_YYYY-MM-DD.pdf` (or `…_cover_letter_…`).

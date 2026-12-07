@@ -4,6 +4,7 @@
 export const FONTS = [
   { id: 'roboto', name: 'Roboto', family: 'Roboto', group: 'Sans serif' },
   { id: 'ptsans', name: 'PT Sans', family: 'PTSans', group: 'Sans serif' },
+  { id: 'firasans', name: 'Fira Sans', family: 'FiraSans', group: 'Sans serif' },
   { id: 'inter', name: 'Inter', family: 'Inter', group: 'Sans serif' },
   { id: 'notoserif', name: 'Noto Serif', family: 'NotoSerif', group: 'Serif' },
   { id: 'ptserif', name: 'PT Serif', family: 'PTSerif', group: 'Serif' },
