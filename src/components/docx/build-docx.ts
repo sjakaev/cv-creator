@@ -72,7 +72,8 @@ const STYLES: Record<TemplateId, DocxStyle> = {
 interface DocxOptions {
   kind: DocumentKind;
   data: CVData;
-  coverLetter: CoverLetter;
+  /** Needed only for a letter. */
+  coverLetter?: CoverLetter;
   template: TemplateId;
   font: FontId;
   /** Date printed on the letter; injectable for tests. */
@@ -308,7 +309,7 @@ export function buildDocx({ kind, data, coverLetter, template, font, date = new 
         },
         children: [
           ...header(personalInfo, style, THEMES[template].contactSeparator, blocks),
-          ...(kind === 'letter'
+          ...(kind === 'letter' && coverLetter
             ? letterBody(personalInfo, coverLetter, date, blocks)
             : cvBody(data, template, style, blocks)),
         ],

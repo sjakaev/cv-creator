@@ -102,6 +102,24 @@ npm run dev          # http://localhost:3000
 
 The app is exported as static files (`output: 'export'`), so `out/` can be hosted anywhere: Netlify (config in `netlify.toml`), Vercel, GitHub Pages, or any CDN.
 
+### Render API
+
+`npm run build:server` (or the `Dockerfile`) builds a Node server that also renders documents for other apps:
+
+```bash
+curl -o cv.docx http://localhost:3000/api/render -H 'Content-Type: application/json' \
+  -d '{"format": "docx", "template": "classic", "data": {"personalInfo": {"firstName": "John", "lastName": "Smith"}}}'
+```
+
+| Field | Values |
+| --- | --- |
+| `data` | CV data, as in an exported JSON file (required) |
+| `format` | `pdf` (default), `docx` |
+| `kind` | `cv` (default), `letter` — needs `coverLetter` |
+| `template` | `classic` (default), `modern` |
+| `font` | `auto` (default), `roboto`, `ptsans`, `firasans`, `inter`, `notoserif`, `ptserif` |
+| `date` | Date on the letter, `YYYY-MM-DD` |
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
