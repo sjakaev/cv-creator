@@ -1,6 +1,7 @@
 import React from 'react';
 import { Document, Page, Text, View, Link } from '@react-pdf/renderer';
 import type { CoverLetter, CVData, DocumentKind, PersonalInfo } from '@/lib/types/cv';
+import { FONTS, type FontId } from '@/lib/fonts';
 import type { TemplateId } from '@/lib/templates';
 import {
   buildContactItems,
@@ -141,6 +142,12 @@ function Achievements({ items, s }: { items: string[]; s: ThemeStyles }) {
   );
 }
 
+/** Overrides the template's font; every text inherits it from the page. */
+function pageFont(id: FontId) {
+  const font = FONTS.find((option) => option.id === id);
+  return font ? { fontFamily: font.family } : {};
+}
+
 const getFullName = (info: PersonalInfo) => [info.firstName, info.lastName].filter(Boolean).join(' ');
 
 /** Name, title and contact line — identical on the CV and the cover letter so they read as a set. */
@@ -157,7 +164,7 @@ function DocumentHeader({ info, theme }: { info: PersonalInfo; theme: PdfTheme }
       {contactItems.length > 0 && (
         <View style={s.contactInfo}>
           {contactItems.map((item, index) => (
-            <React.Fragment key={index}>
+            <View key={index} style={s.contactGroup}>
               {item.href ? (
                 // Phone stays a tappable link but isn't styled as one (matches typical CV conventions).
                 <Link src={item.href} style={[s.contactItem, item.href.startsWith('tel:') ? {} : s.contactLink]}>
@@ -169,7 +176,7 @@ function DocumentHeader({ info, theme }: { info: PersonalInfo; theme: PdfTheme }
               {index < contactItems.length - 1 && (
                 <Text style={s.contactSeparator}>{theme.contactSeparator}</Text>
               )}
-            </React.Fragment>
+            </View>
           ))}
         </View>
       )}
@@ -180,9 +187,10 @@ function DocumentHeader({ info, theme }: { info: PersonalInfo; theme: PdfTheme }
 interface CVDocumentProps {
   data: CVData;
   template: TemplateId;
+  font?: FontId;
 }
 
-export function CVDocument({ data, template }: CVDocumentProps) {
+export function CVDocument({ data, template, font = 'auto' }: CVDocumentProps) {
   const theme = THEMES[template] ?? THEMES.classic;
   const s = theme.styles;
   const { personalInfo, summary, workExperience, education, skills, certificates, languages } = data;
@@ -281,7 +289,7 @@ export function CVDocument({ data, template }: CVDocumentProps) {
     <Document title={fullName ? `${fullName} — CV` : 'CV'} author={fullName}>
       {/* Keyed by template: themes reorder sections, and react-pdf's reconciler duplicates
           moved children in a live preview. Remounting the page on a switch avoids that. */}
-      <Page key={template} size="A4" style={s.page}>
+      <Page key={template} size="A4" style={[s.page, pageFont(font)]}>
         <DocumentHeader info={personalInfo} theme={theme} />
         {theme.sectionOrder.map((id) => (
           <React.Fragment key={id}>{sections[id]}</React.Fragment>
@@ -302,18 +310,19 @@ interface CoverLetterDocumentProps {
   info: PersonalInfo;
   letter: CoverLetter;
   template: TemplateId;
+  font?: FontId;
   /** Date printed on the letter; injectable for tests. */
   date?: Date;
 }
 
-export function CoverLetterDocument({ info, letter, template, date = new Date() }: CoverLetterDocumentProps) {
+export function CoverLetterDocument({ info, letter, template, font = 'auto', date = new Date() }: CoverLetterDocumentProps) {
   const theme = THEMES[template] ?? THEMES.classic;
   const s = theme.styles;
   const fullName = getFullName(info);
 
   return (
     <Document title={fullName ? `${fullName} — Cover Letter` : 'Cover Letter'} author={fullName}>
-      <Page size="A4" style={s.page}>
+      <Page size="A4" style={[s.page, pageFont(font)]}>
         <DocumentHeader info={info} theme={theme} />
 
         <View style={s.letterBlock}>
@@ -359,13 +368,14 @@ interface PdfDocumentProps {
   data: CVData;
   coverLetter: CoverLetter;
   template: TemplateId;
+  font?: FontId;
 }
 
 /** Picks the CV or the cover letter — used by the live preview and the download button. */
-export function PdfDocument({ kind, data, coverLetter, template }: PdfDocumentProps) {
+export function PdfDocument({ kind, data, coverLetter, template, font }: PdfDocumentProps) {
   return kind === 'letter' ? (
-    <CoverLetterDocument info={data.personalInfo} letter={coverLetter} template={template} />
+    <CoverLetterDocument info={data.personalInfo} letter={coverLetter} template={template} font={font} />
   ) : (
-    <CVDocument data={data} template={template} />
+    <CVDocument data={data} template={template} font={font} />
   );
 }

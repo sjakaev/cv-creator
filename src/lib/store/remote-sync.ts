@@ -10,7 +10,7 @@ const setStatus = (status: SaveStatus) => useRemoteStatus.setState({ status });
 /** Replaces the store content with the remote document. */
 export async function openRemoteDocument(id: string): Promise<void> {
   const file = await loadRemoteDocument(id);
-  useCVStore.getState().importCV(file.data, file.template, file.coverLetter ?? emptyCoverLetter);
+  useCVStore.getState().importCV(file.data, file.template, file.coverLetter ?? emptyCoverLetter, file.font);
   setStatus('saved');
 }
 
@@ -31,8 +31,8 @@ export function startAutosave(id: string): () => void {
     // Requests are chained so an older save can never overwrite a newer one.
     queue = queue
       .then(() => {
-        const { data, template, coverLetter } = useCVStore.getState();
-        return saveRemoteDocument(id, serializeCV(data, { template, coverLetter }), keepalive);
+        const { data, template, font, coverLetter } = useCVStore.getState();
+        return saveRemoteDocument(id, serializeCV(data, { template, font, coverLetter }), keepalive);
       })
       .then(
         () => {
@@ -49,7 +49,14 @@ export function startAutosave(id: string): () => void {
 
   const unsubscribe = useCVStore.subscribe((state, previous) => {
     // Drafts and the CV / letter switch are not part of the document.
-    if (state.data === previous.data && state.template === previous.template && state.coverLetter === previous.coverLetter) return;
+    if (
+      state.data === previous.data &&
+      state.template === previous.template &&
+      state.font === previous.font &&
+      state.coverLetter === previous.coverLetter
+    ) {
+      return;
+    }
     dirty = true;
     setStatus('unsaved');
     clearTimeout(timer);

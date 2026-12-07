@@ -4,6 +4,7 @@ import { CoverLetterDocument, CVDocument } from '@/components/pdf/CVDocument';
 import { reloadFonts } from '@/components/pdf/fonts';
 import { CVImportError, MAX_IMPORT_BYTES, parseCVFile } from '@/lib/cv-file';
 import { buildFilename } from '@/lib/cv-format';
+import { DEFAULT_FONT, isFontId } from '@/lib/fonts';
 import { DEFAULT_TEMPLATE, isTemplateId } from '@/lib/templates';
 
 export const runtime = 'nodejs';
@@ -27,7 +28,7 @@ const error = (status: number, message: string) => Response.json({ error: messag
 
 /**
  * Renders a CV or a cover letter to PDF.
- * Body: { kind?: "cv" | "letter", template?, data, coverLetter?, date?: "YYYY-MM-DD" } — an exported
+ * Body: { kind?: "cv" | "letter", template?, font?, data, coverLetter?, date?: "YYYY-MM-DD" } — an exported
  * CV file with `kind` added works as is. `data` is normalized the same way as a JSON import.
  */
 export async function POST(request: Request) {
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
   const text = await request.text();
   if (Buffer.byteLength(text) > MAX_IMPORT_BYTES) return tooLarge();
 
-  let body: { kind?: unknown; template?: unknown; date?: unknown } | null;
+  let body: { kind?: unknown; template?: unknown; font?: unknown; date?: unknown } | null;
   try {
     body = JSON.parse(text);
   } catch {
@@ -48,6 +49,9 @@ export async function POST(request: Request) {
 
   const template = body?.template ?? DEFAULT_TEMPLATE;
   if (!isTemplateId(template)) return error(400, 'Unknown template.');
+
+  const font = body?.font ?? DEFAULT_FONT;
+  if (!isFontId(font)) return error(400, 'Unknown font.');
 
   let date = new Date();
   if (body?.date !== undefined) {
@@ -71,9 +75,9 @@ export async function POST(request: Request) {
 
   const buffer = await renderPdf(
     kind === 'letter' ? (
-      <CoverLetterDocument info={data.personalInfo} letter={coverLetter!} template={template} date={date} />
+      <CoverLetterDocument info={data.personalInfo} letter={coverLetter!} template={template} font={font} date={date} />
     ) : (
-      <CVDocument data={data} template={template} />
+      <CVDocument data={data} template={template} font={font} />
     ),
   );
 

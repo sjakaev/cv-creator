@@ -68,6 +68,7 @@ describe('POST /api/render', () => {
   it.each([
     ['invalid JSON', '{', 'The body is not valid JSON.'],
     ['an unknown kind', { kind: 'resume', data: defaultCVData }, 'kind must be "cv" or "letter".'],
+    ['an unknown font', { font: 'comic', data: defaultCVData }, 'Unknown font.'],
     ['an unknown template', { template: 'fancy', data: defaultCVData }, 'Unknown template.'],
     ['a malformed date', { data: defaultCVData, date: '04.12.2026' }, 'date must look like "2026-12-04".'],
     ['missing data', { kind: 'cv' }, "This file doesn't look like a CV exported from CV Creator."],

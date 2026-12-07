@@ -30,6 +30,7 @@ A **cover letter** shares the CV's header and template, so both documents read a
   - *Modern* — PT Sans, dark-gray text, ruled headings, skills before experience, `Role | Company` entries with full month names, one-line languages.
 
   Both are single-column on purpose: one linear reading order is what ATS parsers and AI screeners extract most reliably — and a test renders every template to PDF and checks the extracted text order.
+- **Five fonts** — Roboto, PT Sans, Inter, Noto Serif and PT Serif, all with Cyrillic; or leave it to the template.
 - **Grouped achievements** — start an achievement with `#` to turn it into a subheading for the bullets below it.
 - **Cover letter** — company, job title, recipient, greeting, body (paragraphs, `**bold**`, lists) and closing; name and contacts come from the CV, the signature is filled in automatically. Saved and exported together with the CV.
 - **One-click export** — the PDF is generated on demand and saved as `firstname_lastname_cv_YYYY-MM-DD.pdf` (or `…_cover_letter_…`).
@@ -39,7 +40,7 @@ A **cover letter** shares the CV's header and template, so both documents read a
 - **Auto-save** to `localStorage` on every keystroke — including half-filled “Add new …” entries, which survive reloads and tab switches. Saved data is versioned and migrated.
 - **JSON backup** — export the CV to a file and import it on another device; imported files are validated and normalized.
 - **Resilient preview** — if the PDF engine fails to load, only the preview shows an error; the form and data keep working.
-- **Unicode-ready** — self-hosted Roboto and PT Sans (OFL) fonts with Latin and Cyrillic glyphs.
+- **Unicode-ready** — self-hosted fonts with Latin and Cyrillic glyphs.
 - **Light and dark themes** that follow the OS setting automatically.
 - **Works on phones** — Edit / Preview switch, and every PDF page is drawn with pdf.js instead of relying on the browser's PDF viewer.
 - **Reorderable entries** — move jobs, education and certificates up or down.

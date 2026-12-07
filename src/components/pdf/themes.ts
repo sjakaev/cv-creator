@@ -16,6 +16,8 @@ const base = {
     paddingBottom: 4,
     borderBottom: '1 solid #999',
   },
+  // An item and the separator after it stay on one line.
+  contactGroup: { flexDirection: 'row' },
   contactItem: { marginHorizontal: 4, fontSize: 10, color: '#000', textDecoration: 'none' },
   contactLink: {},
   contactSeparator: { fontSize: 10, marginHorizontal: 2 },
@@ -29,9 +31,10 @@ const base = {
   },
   item: { marginBottom: 6 },
   row: { flexDirection: 'row', justifyContent: 'space-between' },
-  title: { fontWeight: 700, fontSize: 12 },
-  subtitle: { fontWeight: 700, fontSize: 11, marginBottom: 2 },
-  muted: { fontSize: 10, color: '#555', textAlign: 'right' },
+  // The left side of a row wraps; dates and location on the right keep their width.
+  title: { flex: 1, fontWeight: 700, fontSize: 12 },
+  subtitle: { flex: 1, fontWeight: 700, fontSize: 11, marginBottom: 2 },
+  muted: { flexShrink: 0, marginLeft: 12, fontSize: 10, color: '#555', textAlign: 'right' },
   description: { fontSize: 10, marginBottom: 4 },
   achievementHeading: { fontWeight: 700, marginTop: 2, marginBottom: 2 },
   bulletRow: { flexDirection: 'row', marginBottom: 2, marginLeft: 10 },
@@ -87,7 +90,7 @@ function createTheme(
   return { styles: StyleSheet.create(styles) as ThemeStyles, ...options };
 }
 
-// Modern follows a Word CV layout: Trebuchet-like humanist sans (PT Sans), dark gray text,
+// Modern follows a Word CV layout: PT Sans (close to Trebuchet MS, which can't be redistributed), dark gray text,
 // centered header, ruled uppercase headings, skills before experience.
 const INK = '#333333';
 
