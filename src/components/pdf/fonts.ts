@@ -1,6 +1,5 @@
 import { Font } from '@react-pdf/renderer';
-import { FONTS, LOCAL_FONT } from '@/lib/fonts';
-import { useLocalFont } from '@/lib/local-font';
+import { FONTS } from '@/lib/fonts';
 
 let registered = false;
 
@@ -24,17 +23,8 @@ export function registerFonts(baseUrl = `${process.env.NEXT_PUBLIC_BASE_PATH ?? 
     });
   }
 
-  registerLocalFont();
-
   // Keep long words (URLs, emails) from being hyphenated.
   Font.registerHyphenationCallback((word) => [word]);
-}
-
-/** Registers Trebuchet MS if the user has connected it. */
-export function registerLocalFont() {
-  const { faces } = useLocalFont.getState();
-  delete Font.getRegisteredFonts()[LOCAL_FONT.family];
-  if (faces.length > 0) Font.register({ family: LOCAL_FONT.family, fonts: faces });
 }
 
 /**
