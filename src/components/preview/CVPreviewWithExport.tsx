@@ -1,6 +1,8 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { resolveFont } from '@/lib/fonts';
+import { useLocalFont } from '@/lib/local-font';
 import { useCVStore } from '@/lib/store/cv-store';
 import { Button } from '@/components/ui/button';
 import { PreviewErrorBoundary } from './PreviewErrorBoundary';
@@ -21,7 +23,9 @@ const DynamicPDFDownloader = dynamic(() => import('@/components/pdf/PDFDownloade
 export function CVPreviewWithExport() {
   const data = useCVStore((state) => state.data);
   const template = useCVStore((state) => state.template);
-  const font = useCVStore((state) => state.font);
+  const selectedFont = useCVStore((state) => state.font);
+  const localFontReady = useLocalFont((state) => state.faces.length > 0);
+  const font = resolveFont(selectedFont, template, localFontReady);
   const coverLetter = useCVStore((state) => state.coverLetter);
   const kind = useCVStore((state) => state.documentKind);
   const documentProps = { kind, data, coverLetter, template, font };

@@ -7,6 +7,7 @@ import { EditorPanel } from '@/components/form/EditorPanel';
 import { CVPreviewWithExport } from '@/components/preview/CVPreviewWithExport';
 import { useCVStore } from '@/lib/store/cv-store';
 import { COMPACT_QUERY, useMediaQuery } from '@/lib/use-media-query';
+import { restoreLocalFont } from '@/lib/local-font';
 import { cn } from '@/lib/utils';
 import { getRemoteDocumentId } from '@/lib/remote-document';
 import { openRemoteDocument, startAutosave } from '@/lib/store/remote-sync';
@@ -26,6 +27,7 @@ export function CVEditor() {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
+    restoreLocalFont();
     const remoteId = getRemoteDocumentId();
     if (!remoteId) {
       // Load the saved CV from localStorage only after mount to avoid hydration mismatches.

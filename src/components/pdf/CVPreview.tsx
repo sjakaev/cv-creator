@@ -5,12 +5,14 @@ import dynamic from 'next/dynamic';
 import { PDFViewer } from '@react-pdf/renderer';
 import { COMPACT_QUERY, useMediaQuery } from '@/lib/use-media-query';
 import { PdfDocument } from './CVDocument';
-import { registerFonts } from './fonts';
+import { registerFonts, registerLocalFont } from './fonts';
+import { useLocalFont } from '@/lib/local-font';
 import type { CoverLetter, CVData, DocumentKind } from '@/lib/types/cv';
 import type { FontId } from '@/lib/fonts';
 import type { TemplateId } from '@/lib/templates';
 
 registerFonts();
+useLocalFont.subscribe(registerLocalFont);
 
 // pdf.js is heavy, and desktop browsers don't need it.
 const CanvasPreview = dynamic(() => import('./CanvasPreview').then((module) => module.CanvasPreview), { ssr: false });
