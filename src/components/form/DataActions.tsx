@@ -22,6 +22,7 @@ const SAVE_STATUS_TEXT: Record<SaveStatus, string> = {
 export function DataActions() {
   const data = useCVStore((state) => state.data);
   const template = useCVStore((state) => state.template);
+  const font = useCVStore((state) => state.font);
   const coverLetter = useCVStore((state) => state.coverLetter);
   const importCV = useCVStore((state) => state.importCV);
   const resetCV = useCVStore((state) => state.resetCV);
@@ -30,7 +31,7 @@ export function DataActions() {
   const saveStatus = useRemoteStatus((state) => state.status);
 
   const handleExport = () => {
-    const blob = new Blob([serializeCV(data, { template, coverLetter })], { type: 'application/json' });
+    const blob = new Blob([serializeCV(data, { template, font, coverLetter })], { type: 'application/json' });
     saveAs(blob, buildFilename(data, 'json'));
     setStatus(null);
   };
@@ -44,7 +45,7 @@ export function DataActions() {
       if (file.size > MAX_IMPORT_BYTES) throw new CVImportError('The file is too large (max 1 MB).');
       const imported = parseCVFile(await file.text());
       if (!window.confirm('Replace your current CV with the imported one?')) return;
-      importCV(imported.data, imported.template, imported.coverLetter);
+      importCV(imported.data, imported.template, imported.coverLetter, imported.font);
       setStatus({ type: 'success', message: `Imported “${file.name}”.` });
     } catch (err) {
       const message = err instanceof CVImportError ? err.message : 'Could not read the file.';

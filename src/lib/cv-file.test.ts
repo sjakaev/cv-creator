@@ -68,4 +68,9 @@ describe('serializeCV / parseCVFile', () => {
       companyName: '', jobTitle: '', recipientName: '', greeting: '', body: 'Hello', closing: '',
     });
   });
+
+  it('restores a known font and ignores unknown ones', () => {
+    expect(parseCVFile(serializeCV(defaultCVData, { font: 'notoserif' })).font).toBe('notoserif');
+    expect(parseCVFile(JSON.stringify({ data: defaultCVData, font: 'comic' })).font).toBeUndefined();
+  });
 });

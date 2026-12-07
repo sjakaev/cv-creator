@@ -3,9 +3,10 @@ import { pdf, renderToBuffer } from '@react-pdf/renderer';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CoverLetterDocument, CVDocument } from './CVDocument';
-import { registerFonts } from './fonts';
+import { registerFonts, reloadFonts } from './fonts';
 import { THEMES, type SectionId } from './themes';
 import { defaultCoverLetter, defaultCVData, emptyCoverLetter } from '@/lib/store/cv-store';
+import { FONTS } from '@/lib/fonts';
 import { TEMPLATES } from '@/lib/templates';
 import type { CVData } from '@/lib/types/cv';
 
@@ -128,6 +129,27 @@ async function instanceToBuffer(instance: ReturnType<typeof pdf>) {
   return Buffer.concat(chunks);
 }
 
+describe.each(FONTS)('$name font', ({ id, family }) => {
+  const fonts = path.resolve(__dirname, '../../../public/fonts');
+
+  it.each(TEMPLATES.map((t) => t.id))('keeps mixed Latin and Cyrillic text extractable in %s', async (template) => {
+    reloadFonts(fonts);
+    const cv: CVData = {
+      ...defaultCVData,
+      personalInfo: { ...defaultCVData.personalInfo, firstName: 'Пётр', lastName: 'Орехов', position: 'Senior Office Operator' },
+      summary: 'Опыт работы, efficient workflow — съёжился',
+      skills: { description: '**Сеть:** office, *курсив and italic*, offline' },
+    };
+    const buffer = await renderToBuffer(<CVDocument data={cv} template={template} font={id} />);
+
+    expect(buffer.toString('latin1')).toMatch(new RegExp(`/BaseFont /[A-Z]+\\+${family}`));
+    const { text } = await extractText(buffer);
+    for (const fragment of ['Пётр Орехов', cv.personalInfo.position, cv.summary, 'Сеть: office, курсив and italic, offline']) {
+      expect(squash(text)).toContain(squash(fragment));
+    }
+  });
+});
+
 describe('live template switching', () => {
   // The preview re-renders the same document instance; sections that change order must not duplicate.
   it('re-renders cleanly when switching Classic → Modern → Classic', async () => {
@@ -156,6 +178,32 @@ describe('live reordering', () => {
 
     const { text } = await extractText(await instanceToBuffer(instance));
     expect(squash(text)).toBe(squash((await renderAndExtract(after, 'modern')).text));
+  });
+});
+
+describe.each(TEMPLATES.map((t) => t.id))('%s entry headers', (template) => {
+  it.each(FONTS)('wrap long titles instead of running into the dates ($name)', async ({ id }) => {
+    const long = 'Principal Distinguished Software Engineering Manager of International Platform Infrastructure and Reliability Operations';
+    const [job] = defaultCVData.workExperience;
+    const cv: CVData = {
+      ...emptyCV,
+      workExperience: [{ ...job, company: long, position: long, companyDescription: long, location: 'Edgeplace', achievements: [] }],
+    };
+    const buffer = await renderToBuffer(<CVDocument data={cv} template={template} font={id} />);
+    const page = await (await getDocument({ data: new Uint8Array(buffer) }).promise).getPage(1);
+    const pageWidth = page.getViewport({ scale: 1 }).width;
+    const items = (await page.getTextContent()).items.flatMap((item) =>
+      'str' in item && item.str.trim() ? [{ text: item.str, left: item.transform[4], right: item.transform[4] + item.width }] : [],
+    );
+    const isSide = (text: string) => /Present|Edgeplace/.test(text);
+    const sideLeft = Math.min(...items.filter((item) => isSide(item.text)).map((item) => item.left));
+
+    expect(sideLeft).toBeLessThan(pageWidth);
+    expect(Math.max(...items.map((item) => item.right))).toBeLessThan(pageWidth - 25);
+    const titles = items.filter((item) => !isSide(item.text) && /Principal|Infrastructure/.test(item.text));
+    expect(titles.length).toBeGreaterThan(0);
+    const dates = items.filter((item) => /Present/.test(item.text))[0];
+    expect(Math.max(...titles.slice(0, 1).map((item) => item.right))).toBeLessThanOrEqual(dates.left);
   });
 });
 

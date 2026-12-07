@@ -3,6 +3,7 @@ import { createJSONStorage, persist, type StateStorage } from 'zustand/middlewar
 import type { CoverLetter, CVData, DocumentKind, Drafts, PersonalInfo, WorkExperience, Education, Certificate, Language } from '../types/cv';
 import { PRESENT, toMonthValue } from '../cv-format';
 import { generateId } from '../utils';
+import { DEFAULT_FONT, type FontId } from '../fonts';
 import { DEFAULT_TEMPLATE, isTemplateId, type TemplateId } from '../templates';
 import { getRemoteDocumentId } from '../remote-document';
 
@@ -166,10 +167,12 @@ interface CVStore {
   data: CVData;
   drafts: Drafts;
   template: TemplateId;
+  font: FontId;
   coverLetter: CoverLetter;
   documentKind: DocumentKind;
 
   setTemplate: (template: TemplateId) => void;
+  setFont: (font: FontId) => void;
   updateCoverLetter: (letter: Partial<CoverLetter>) => void;
   setDocumentKind: (kind: DocumentKind) => void;
 
@@ -177,8 +180,8 @@ interface CVStore {
   setDraft: <K extends keyof Drafts>(key: K, draft: Drafts[K]) => void;
   resetDraft: (key: keyof Drafts) => void;
 
-  // Replace the whole CV (JSON import); keeps the current template / letter unless the file has them
-  importCV: (data: CVData, template?: TemplateId, coverLetter?: CoverLetter) => void;
+  // Replace the whole CV (JSON import); keeps the current template / letter / font unless the file has them
+  importCV: (data: CVData, template?: TemplateId, coverLetter?: CoverLetter, font?: FontId) => void;
 
   // Move an entry one place up (-1) or down (1) in its list
   moveEntry: (list: EntryList, id: string, step: -1 | 1) => void;
@@ -229,10 +232,13 @@ export const useCVStore = create<CVStore>()(
       data: defaultCVData,
       drafts: emptyDrafts,
       template: DEFAULT_TEMPLATE,
+      font: DEFAULT_FONT,
       coverLetter: defaultCoverLetter,
       documentKind: 'cv',
 
       setTemplate: (template) => set(() => ({ template })),
+
+      setFont: (font) => set(() => ({ font })),
 
       updateCoverLetter: (letter) => set((state) => ({
         coverLetter: { ...state.coverLetter, ...letter }
@@ -248,10 +254,11 @@ export const useCVStore = create<CVStore>()(
         drafts: { ...state.drafts, [key]: emptyDrafts[key] }
       })),
 
-      importCV: (data, template, coverLetter) => set((state) => ({
+      importCV: (data, template, coverLetter, font) => set((state) => ({
         data,
         drafts: emptyDrafts,
         template: template ?? state.template,
+        font: font ?? state.font,
         coverLetter: coverLetter ?? state.coverLetter
       })),
 
@@ -469,6 +476,7 @@ export const useCVStore = create<CVStore>()(
         data: state.data,
         drafts: state.drafts,
         template: state.template,
+        font: state.font,
         coverLetter: state.coverLetter,
         documentKind: state.documentKind,
       }),

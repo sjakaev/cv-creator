@@ -7,6 +7,7 @@ import { COMPACT_QUERY, useMediaQuery } from '@/lib/use-media-query';
 import { PdfDocument } from './CVDocument';
 import { registerFonts } from './fonts';
 import type { CoverLetter, CVData, DocumentKind } from '@/lib/types/cv';
+import type { FontId } from '@/lib/fonts';
 import type { TemplateId } from '@/lib/templates';
 
 registerFonts();
@@ -33,10 +34,11 @@ interface CVPreviewProps {
   data: CVData;
   coverLetter: CoverLetter;
   template: TemplateId;
+  font: FontId;
 }
 
-const CVPreview: React.FC<CVPreviewProps> = ({ kind, data, coverLetter, template }) => {
-  // Re-rendering the PDF is expensive, so typing is debounced; switching document or template is instant.
+const CVPreview: React.FC<CVPreviewProps> = ({ kind, data, coverLetter, template, font }) => {
+  // Re-rendering the PDF is expensive, so typing is debounced; switching document, template or font is instant.
   const content = useMemo(() => ({ data, coverLetter }), [data, coverLetter]);
   const debounced = useDebouncedValue(content, RENDER_DELAY_MS);
 
@@ -44,8 +46,8 @@ const CVPreview: React.FC<CVPreviewProps> = ({ kind, data, coverLetter, template
   const compact = useMediaQuery(COMPACT_QUERY);
 
   const document = useMemo(
-    () => <PdfDocument kind={kind} data={debounced.data} coverLetter={debounced.coverLetter} template={template} />,
-    [kind, debounced, template],
+    () => <PdfDocument kind={kind} data={debounced.data} coverLetter={debounced.coverLetter} template={template} font={font} />,
+    [kind, debounced, template, font],
   );
 
   // This component is client-only (next/dynamic with ssr: false), so navigator is always there.
