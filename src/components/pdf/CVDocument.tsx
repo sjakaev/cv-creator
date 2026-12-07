@@ -1,7 +1,7 @@
 import React from 'react';
 import { Document, Page, Text, View, Link } from '@react-pdf/renderer';
 import type { Certificate, CoverLetter, CVData, DocumentKind, Education, PersonalInfo, WorkExperience } from '@/lib/types/cv';
-import { FONTS, type FontId } from '@/lib/fonts';
+import { FONTS, LOCAL_FONT, type FontId } from '@/lib/fonts';
 import type { TemplateId } from '@/lib/templates';
 import {
   buildContactItems,
@@ -168,7 +168,7 @@ function CertificateText({ cert, s, bold, children }: { cert: Certificate; s: Th
 
 /** Overrides the template's font; every text inherits it from the page. */
 function pageFont(id: FontId) {
-  const font = FONTS.find((option) => option.id === id);
+  const font = [...FONTS, LOCAL_FONT].find((option) => option.id === id);
   return font ? { fontFamily: font.family } : {};
 }
 
