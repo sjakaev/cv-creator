@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { renderToBuffer } from '@react-pdf/renderer';
+import { buildDocx } from '@/components/docx/build-docx';
 import { CoverLetterDocument, CVDocument } from '@/components/pdf/CVDocument';
 import { reloadFonts } from '@/components/pdf/fonts';
 import { CVImportError, MAX_IMPORT_BYTES, parseCVFile } from '@/lib/cv-file';
@@ -11,6 +12,11 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const FONTS_DIR = path.join(process.cwd(), 'public/fonts');
+
+const CONTENT_TYPES = {
+  pdf: 'application/pdf',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+};
 
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -27,8 +33,8 @@ function renderPdf(document: Parameters<typeof renderToBuffer>[0]): Promise<Buff
 const error = (status: number, message: string) => Response.json({ error: message }, { status });
 
 /**
- * Renders a CV or a cover letter to PDF.
- * Body: { kind?: "cv" | "letter", template?, font?, data, coverLetter?, date?: "YYYY-MM-DD" } — an exported
+ * Renders a CV or a cover letter to PDF or Word.
+ * Body: { format?: "pdf" | "docx", kind?: "cv" | "letter", template?, font?, data, coverLetter?, date?: "YYYY-MM-DD" } — an exported
  * CV file with `kind` added works as is. `data` is normalized the same way as a JSON import.
  */
 export async function POST(request: Request) {
@@ -37,12 +43,15 @@ export async function POST(request: Request) {
   const text = await request.text();
   if (Buffer.byteLength(text) > MAX_IMPORT_BYTES) return tooLarge();
 
-  let body: { kind?: unknown; template?: unknown; font?: unknown; date?: unknown } | null;
+  let body: { format?: unknown; kind?: unknown; template?: unknown; font?: unknown; date?: unknown } | null;
   try {
     body = JSON.parse(text);
   } catch {
     return error(400, 'The body is not valid JSON.');
   }
+
+  const format = body?.format ?? 'pdf';
+  if (format !== 'pdf' && format !== 'docx') return error(400, 'format must be "pdf" or "docx".');
 
   const kind = body?.kind ?? 'cv';
   if (kind !== 'cv' && kind !== 'letter') return error(400, 'kind must be "cv" or "letter".');
@@ -73,19 +82,24 @@ export async function POST(request: Request) {
   const { data, coverLetter } = parsed;
   if (kind === 'letter' && !coverLetter) return error(400, 'coverLetter is required when kind is "letter".');
 
-  const buffer = await renderPdf(
-    kind === 'letter' ? (
-      <CoverLetterDocument info={data.personalInfo} letter={coverLetter!} template={template} font={font} date={date} />
-    ) : (
-      <CVDocument data={data} template={template} font={font} />
-    ),
-  );
+  const file =
+    format === 'docx'
+      ? new Uint8Array(await (await buildDocx({ kind, data, coverLetter, template, font, date })).arrayBuffer())
+      : new Uint8Array(
+          await renderPdf(
+            kind === 'letter' ? (
+              <CoverLetterDocument info={data.personalInfo} letter={coverLetter!} template={template} font={font} date={date} />
+            ) : (
+              <CVDocument data={data} template={template} font={font} />
+            ),
+          ),
+        );
 
-  const filename = buildFilename(data, 'pdf', date, kind === 'letter' ? 'cover_letter' : 'cv');
-  return new Response(new Uint8Array(buffer), {
+  const filename = buildFilename(data, format, date, kind === 'letter' ? 'cover_letter' : 'cv');
+  return new Response(file, {
     headers: {
-      'Content-Type': 'application/pdf',
-      'Content-Length': String(buffer.length),
+      'Content-Type': CONTENT_TYPES[format],
+      'Content-Length': String(file.length),
       // Header values must be ASCII; filename* carries the real (possibly Cyrillic) name.
       'Content-Disposition': `attachment; filename="${filename.replace(/[^\x20-\x7e]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
       'Cache-Control': 'no-store',

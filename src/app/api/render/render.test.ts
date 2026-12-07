@@ -1,3 +1,4 @@
+import { strFromU8, unzipSync } from 'fflate';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { describe, expect, it, vi } from 'vitest';
 import { POST } from './route.server';
@@ -66,6 +67,28 @@ describe('POST /api/render', () => {
   });
 
   it.each([
+    ['cv', 'иван_петров_cv_2026-12-04.docx', 'Разработчик интерфейсов'],
+    ['letter', 'иван_петров_cover_letter_2026-12-04.docx', 'December 4, 2026'],
+  ])('renders a %s to Word', async (kind, filename, content) => {
+    const response = await post({ format: 'docx', kind, data: cyrillicCV, coverLetter: defaultCoverLetter, date: '2026-12-04' });
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    expect(response.headers.get('content-disposition')).toContain(encodeURIComponent(filename));
+    const file = new Uint8Array(await response.arrayBuffer());
+    expect(response.headers.get('content-length')).toBe(String(file.length));
+    const xml = strFromU8(unzipSync(file)['word/document.xml']);
+    expect(xml).toContain('Иван Петров');
+    expect(xml).toContain(content);
+  });
+
+  it('renders a CV to Word without a cover letter', async () => {
+    expect((await post({ format: 'docx', data: defaultCVData })).status).toBe(200);
+  });
+
+  it.each([
+    ['an unknown format', { format: 'odt', data: defaultCVData }, 'format must be "pdf" or "docx".'],
+    ['a Word letter without coverLetter', { format: 'docx', kind: 'letter', data: defaultCVData }, 'coverLetter is required when kind is "letter".'],
     ['invalid JSON', '{', 'The body is not valid JSON.'],
     ['an unknown kind', { kind: 'resume', data: defaultCVData }, 'kind must be "cv" or "letter".'],
     ['an unknown font', { font: 'comic', data: defaultCVData }, 'Unknown font.'],

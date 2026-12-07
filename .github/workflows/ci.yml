@@ -42,4 +42,8 @@ jobs:
               -d "{\"kind\":\"$kind\",\"template\":\"modern\",\"data\":{\"personalInfo\":{\"firstName\":\"Иван\",\"lastName\":\"Петров\"}},\"coverLetter\":{\"body\":\"Здравствуйте\"}}" \
               http://127.0.0.1:3105/cv/api/render
             head -c 4 "$kind.pdf" | grep -q '%PDF'
+            curl --fail --silent -o "$kind.docx" -H 'Content-Type: application/json' \
+              -d "{\"format\":\"docx\",\"kind\":\"$kind\",\"data\":{\"personalInfo\":{\"firstName\":\"Иван\",\"lastName\":\"Петров\"}},\"coverLetter\":{\"body\":\"Здравствуйте\"}}" \
+              http://127.0.0.1:3105/cv/api/render
+            unzip -p "$kind.docx" word/document.xml | grep -q 'Иван Петров'
           done
