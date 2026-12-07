@@ -2,7 +2,7 @@
 // All templates are single-column: one reading order is what ATS parsers and AI screeners handle best.
 
 export const TEMPLATES = [
-  { id: 'classic', name: 'Classic', description: 'Centered header, underlined section titles' },
+  { id: 'classic', name: 'Classic', description: 'Compact one-pager: underlined headings, role first, skills last' },
   { id: 'modern', name: 'Modern', description: 'Clean sans-serif, ruled headings, skills first, role | company entries' },
 ] as const;
 

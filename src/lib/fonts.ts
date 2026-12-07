@@ -1,5 +1,6 @@
 // Font metadata, kept free of @react-pdf so the store and JSON import can use it.
-// Every family covers Latin and Cyrillic and ships in public/fonts as <id>-{regular,bold,italic}.ttf.
+// Every family covers Latin and Cyrillic and ships in public/fonts as <id>-{regular,bold,italic,bolditalic}.ttf.
+// Fira Sans uses SemiBold as its bold: the real one is too heavy next to the regular at CV sizes.
 
 export const FONTS = [
   { id: 'roboto', name: 'Roboto', family: 'Roboto', group: 'Sans serif' },

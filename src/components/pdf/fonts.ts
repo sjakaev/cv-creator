@@ -18,6 +18,7 @@ export function registerFonts(baseUrl = `${process.env.NEXT_PUBLIC_BASE_PATH ?? 
         { src: `${baseUrl}/${id}-regular.ttf`, fontWeight: 400 },
         { src: `${baseUrl}/${id}-bold.ttf`, fontWeight: 700 },
         { src: `${baseUrl}/${id}-italic.ttf`, fontWeight: 400, fontStyle: 'italic' },
+        { src: `${baseUrl}/${id}-bolditalic.ttf`, fontWeight: 700, fontStyle: 'italic' },
       ],
     });
   }

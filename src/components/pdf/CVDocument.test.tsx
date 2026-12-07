@@ -70,6 +70,8 @@ beforeAll(() => {
 describe.each(TEMPLATES.map((t) => t.id))('%s template', (template) => {
   it('keeps every section and entry in a single linear reading order', async () => {
     const { text } = await renderAndExtract(defaultCVData, template);
+    const achievements = defaultCVData.workExperience.flatMap((job) => job.achievements);
+    for (const achievement of achievements) expect(squash(text)).toContain(squash(`•${achievement}`));
 
     const sectionText: Record<SectionId, string[]> = {
       summary: ['Summary', 'Experienced software engineer'],
@@ -204,6 +206,21 @@ describe.each(TEMPLATES.map((t) => t.id))('%s entry headers', (template) => {
     expect(titles.length).toBeGreaterThan(0);
     const dates = items.filter((item) => /Present/.test(item.text))[0];
     expect(Math.max(...titles.slice(0, 1).map((item) => item.right))).toBeLessThanOrEqual(dates.left);
+  });
+});
+
+describe('classic template specifics', () => {
+  it('leads with the role, then "Company — description", and lists certificates with the year', async () => {
+    const { pages, text } = await renderAndExtract(defaultCVData, 'classic');
+    expect(pages).toBe(1);
+    expectInOrder(text, [
+      'Senior Frontend Developer',
+      'March 2020 - Present',
+      'Tech Solutions Inc. — Leading software development company',
+      'Massachusetts Institute of Technology',
+      'Master of Science in Computer Science',
+      'Amazon Web Services: AWS Certified Solutions Architect, 2022',
+    ]);
   });
 });
 
