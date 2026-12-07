@@ -1,8 +1,6 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { resolveFont } from '@/lib/fonts';
-import { useLocalFont } from '@/lib/local-font';
 import { useCVStore } from '@/lib/store/cv-store';
 import { Button } from '@/components/ui/button';
 import { PreviewErrorBoundary } from './PreviewErrorBoundary';
@@ -15,17 +13,15 @@ const DynamicPDFPreview = dynamic(() => import('@/components/pdf/CVPreview'), {
   loading: () => <div className="w-full h-full flex items-center justify-center">Loading PDF preview…</div>,
 });
 
-const DynamicPDFDownloader = dynamic(() => import('@/components/pdf/PDFDownloader'), {
+const DynamicDownloadButtons = dynamic(() => import('@/components/pdf/DownloadButtons'), {
   ssr: false,
-  loading: () => <Button disabled>Download PDF</Button>,
+  loading: () => <Button disabled>PDF</Button>,
 });
 
 export function CVPreviewWithExport() {
   const data = useCVStore((state) => state.data);
   const template = useCVStore((state) => state.template);
-  const selectedFont = useCVStore((state) => state.font);
-  const localFontReady = useLocalFont((state) => state.faces.length > 0);
-  const font = resolveFont(selectedFont, template, localFontReady);
+  const font = useCVStore((state) => state.font);
   const coverLetter = useCVStore((state) => state.coverLetter);
   const kind = useCVStore((state) => state.documentKind);
   const documentProps = { kind, data, coverLetter, template, font };
@@ -38,7 +34,7 @@ export function CVPreviewWithExport() {
           <TemplatePicker />
           <FontPicker />
           <PreviewErrorBoundary>
-            <DynamicPDFDownloader {...documentProps} />
+            <DynamicDownloadButtons {...documentProps} />
           </PreviewErrorBoundary>
         </div>
       </div>

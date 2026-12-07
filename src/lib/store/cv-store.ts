@@ -3,7 +3,7 @@ import { createJSONStorage, persist, type StateStorage } from 'zustand/middlewar
 import type { CoverLetter, CVData, DocumentKind, Drafts, PersonalInfo, WorkExperience, Education, Certificate, Language } from '../types/cv';
 import { PRESENT, toMonthValue } from '../cv-format';
 import { generateId } from '../utils';
-import { DEFAULT_FONT, type FontId } from '../fonts';
+import { DEFAULT_FONT, isFontId, type FontId } from '../fonts';
 import { DEFAULT_TEMPLATE, isTemplateId, type TemplateId } from '../templates';
 import { getRemoteDocumentId } from '../remote-document';
 
@@ -143,7 +143,7 @@ const fixDates = <T extends DatedItem>(item: T): T => ({
 
 /** Upgrades data saved in localStorage by older app versions. */
 export function migrateCVState(persisted: unknown, version: number) {
-  const state = persisted as { data?: CVData; template?: unknown };
+  const state = persisted as { data?: CVData; template?: unknown; font?: unknown };
   // v0 stored sample dates as YYYY-MM-DD, which <input type="month"> can't display.
   if (version < 1 && state?.data) {
     state.data = {
@@ -158,7 +158,9 @@ export function migrateCVState(persisted: unknown, version: number) {
   if (version < 2 && state && state.template !== undefined && !isTemplateId(state.template)) {
     state.template = DEFAULT_TEMPLATE;
   }
-  return state as { data: CVData; template?: TemplateId };
+  // v3 removed a font that had to be connected from the user's computer.
+  if (version < 3 && state && state.font !== undefined && !isFontId(state.font)) state.font = DEFAULT_FONT;
+  return state as { data: CVData; template?: TemplateId; font?: FontId };
 }
 
 export type EntryList = 'workExperience' | 'education' | 'certificates';
@@ -471,7 +473,7 @@ export const useCVStore = create<CVStore>()(
     }),
     {
       name: 'cv-storage',
-      version: 2,
+      version: 3,
       partialize: (state) => ({
         data: state.data,
         drafts: state.drafts,

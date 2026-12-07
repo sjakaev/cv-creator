@@ -4,7 +4,7 @@ import { CoverLetterDocument, CVDocument } from '@/components/pdf/CVDocument';
 import { reloadFonts } from '@/components/pdf/fonts';
 import { CVImportError, MAX_IMPORT_BYTES, parseCVFile } from '@/lib/cv-file';
 import { buildFilename } from '@/lib/cv-format';
-import { DEFAULT_FONT, isFontId, resolveFont } from '@/lib/fonts';
+import { DEFAULT_FONT, isFontId } from '@/lib/fonts';
 import { DEFAULT_TEMPLATE, isTemplateId } from '@/lib/templates';
 
 export const runtime = 'nodejs';
@@ -50,10 +50,8 @@ export async function POST(request: Request) {
   const template = body?.template ?? DEFAULT_TEMPLATE;
   if (!isTemplateId(template)) return error(400, 'Unknown template.');
 
-  const requestedFont = body?.font ?? DEFAULT_FONT;
-  if (!isFontId(requestedFont)) return error(400, 'Unknown font.');
-  // Trebuchet MS exists only in the browser of a user who connected it.
-  const font = resolveFont(requestedFont, template, false);
+  const font = body?.font ?? DEFAULT_FONT;
+  if (!isFontId(font)) return error(400, 'Unknown font.');
 
   let date = new Date();
   if (body?.date !== undefined) {
