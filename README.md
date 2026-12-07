@@ -33,6 +33,7 @@ A **cover letter** shares the CV's header and template, so both documents read a
 - **Six fonts** — Roboto, PT Sans, Fira Sans, Inter, Noto Serif and PT Serif, all with Cyrillic; or leave it to the template.
 - **Grouped achievements** — start an achievement with `#` to turn it into a subheading for the bullets below it.
 - **Cover letter** — company, job title, recipient, greeting, body (paragraphs, `**bold**`, lists) and closing; name and contacts come from the CV, the signature is filled in automatically. Saved and exported together with the CV.
+- **Word export** — the CV or letter as a `.docx` with real headings, lists and links, in one column without tables.
 - **One-click export** — the PDF is generated on demand and saved as `firstname_lastname_cv_YYYY-MM-DD.pdf` (or `…_cover_letter_…`).
 - **Sections:** personal info, summary, work experience with achievements, education, skills, certificates, languages.
 - **Lightweight Markdown** in Skills and Languages: `**bold**`, `*italic*`, `- lists`.

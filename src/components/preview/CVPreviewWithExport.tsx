@@ -13,9 +13,9 @@ const DynamicPDFPreview = dynamic(() => import('@/components/pdf/CVPreview'), {
   loading: () => <div className="w-full h-full flex items-center justify-center">Loading PDF preview…</div>,
 });
 
-const DynamicPDFDownloader = dynamic(() => import('@/components/pdf/PDFDownloader'), {
+const DynamicDownloadButtons = dynamic(() => import('@/components/pdf/DownloadButtons'), {
   ssr: false,
-  loading: () => <Button disabled>Download PDF</Button>,
+  loading: () => <Button disabled>PDF</Button>,
 });
 
 export function CVPreviewWithExport() {
@@ -34,7 +34,7 @@ export function CVPreviewWithExport() {
           <TemplatePicker />
           <FontPicker />
           <PreviewErrorBoundary>
-            <DynamicPDFDownloader {...documentProps} />
+            <DynamicDownloadButtons {...documentProps} />
           </PreviewErrorBoundary>
         </div>
       </div>

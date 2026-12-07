@@ -23,6 +23,11 @@ describe('cv-store', () => {
     expect(migrateCVState({ data: defaultCVData, template: 'modern' }, 1).template).toBe('modern');
   });
 
+  it('migrates a removed font to the default', () => {
+    expect(migrateCVState({ data: defaultCVData, font: 'trebuchet' }, 2).font).toBe('auto');
+    expect(migrateCVState({ data: defaultCVData, font: 'inter' }, 2).font).toBe('inter');
+  });
+
   it('adds, updates and removes work experience', () => {
     const store = useCVStore.getState();
     store.resetCV();
