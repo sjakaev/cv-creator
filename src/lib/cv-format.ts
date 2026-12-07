@@ -29,8 +29,9 @@ export function formatDateRange(
   start: string | undefined,
   end: string | undefined,
   monthStyle: MonthStyle = 'short',
+  separator = ' – ',
 ): string {
-  return [formatDate(start, monthStyle), formatDate(end, monthStyle)].filter(Boolean).join(' – ');
+  return [formatDate(start, monthStyle), formatDate(end, monthStyle)].filter(Boolean).join(separator);
 }
 
 /** Normalizes "YYYY-MM-DD" to the "YYYY-MM" format used by <input type="month">. */

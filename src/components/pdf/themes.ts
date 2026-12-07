@@ -30,12 +30,19 @@ const base = {
     textDecoration: 'underline',
   },
   item: { marginBottom: 6 },
+  lastItem: {},
   row: { flexDirection: 'row', justifyContent: 'space-between' },
   // The left side of a row wraps; dates and location on the right keep their width.
   title: { flex: 1, fontWeight: 700, fontSize: 12 },
   subtitle: { flex: 1, fontWeight: 700, fontSize: 11, marginBottom: 2 },
   muted: { flexShrink: 0, marginLeft: 12, fontSize: 10, color: '#555', textAlign: 'right' },
   description: { fontSize: 10, marginBottom: 4 },
+  // Parts of a stacked entry
+  organization: { fontWeight: 700 },
+  school: {},
+  degree: {},
+  entryHeader: {},
+  bulletList: {},
   achievementHeading: { fontWeight: 700, marginTop: 2, marginBottom: 2 },
   bulletRow: { flexDirection: 'row', marginBottom: 2, marginLeft: 10 },
   bullet: { width: 10 },
@@ -68,14 +75,16 @@ export interface PdfTheme {
   /** Section sequence — still a single column, so the reading order is exactly this. */
   sectionOrder: SectionId[];
   /**
-   * stacked: "Company / dates" then "Role / location";
-   * inline:  "Role  |  Company / dates" then "italic description / location".
+   * stacked: "Role / dates", then "Company — description / location"; education: "University / dates", then "Degree / location";
+   * inline:  "Role  |  Company / dates", then "description / location".
    */
   entryLayout: 'stacked' | 'inline';
-  /** Work entries lead with the job title instead of the company. */
-  roleFirst: boolean;
   /** "September 2022" instead of "Sep 2022". */
   longDates: boolean;
+  /** Text between the start and end dates. */
+  dateSeparator: string;
+  /** "Issuer: Name, 2022" in a bulleted list instead of "Name, Issuer (January 2022)". */
+  bulletCertificates: boolean;
   /** Languages on one line separated by bullets instead of one per line. */
   inlineLanguages: boolean;
 }
@@ -90,23 +99,59 @@ function createTheme(
   return { styles: StyleSheet.create(styles) as ThemeStyles, ...options };
 }
 
-// Modern follows a Word CV layout: PT Sans (close to Trebuchet MS, which can't be redistributed), dark gray text,
-// centered header, ruled uppercase headings, skills before experience.
 const INK = '#333333';
 
 export const THEMES: Record<TemplateId, PdfTheme> = {
+  // Classic follows a Google Docs one-pager in Trebuchet MS; Fira Sans has nearly the same widths and can be redistributed.
   classic: createTheme(
-    {},
+    {
+      page: {
+        paddingTop: 28,
+        paddingBottom: 22,
+        paddingLeft: 42,
+        paddingRight: 38,
+        fontFamily: 'FiraSans',
+        fontSize: 9,
+        lineHeight: 1.34,
+        color: INK,
+      },
+      name: { fontSize: 13, lineHeight: 1.16, marginBottom: 0 },
+      positionTitle: { fontSize: 11.5, lineHeight: 1.16, fontWeight: 700, marginBottom: 0 },
+      contactInfo: { borderBottom: 'none', paddingBottom: 0, marginTop: 1.3 },
+      contactItem: { marginHorizontal: 0, fontSize: 8, color: INK },
+      contactSeparator: { fontSize: 8, marginHorizontal: 2.5 },
+      sectionTitle: { fontSize: 10, lineHeight: 1.2, marginTop: 12, marginBottom: 1.3 },
+      item: { marginBottom: 10 },
+      lastItem: { marginBottom: 0 },
+      title: { fontSize: 9, lineHeight: 1.2 },
+      subtitle: { fontSize: 8, lineHeight: 1.3, fontWeight: 400, fontStyle: 'italic', marginTop: 0.7, marginBottom: 0 },
+      school: { fontStyle: 'italic' },
+      degree: { fontStyle: 'normal', marginTop: 1.5 },
+      muted: { fontSize: 9, lineHeight: 1.2, color: INK },
+      bulletList: { marginTop: 6.2 },
+      achievementHeading: { marginTop: 2, marginBottom: 0 },
+      bulletRow: { marginLeft: 7.5, marginBottom: 0 },
+      // Large dot in a fixed font, so it looks the same whatever font is picked.
+      bullet: { width: 14.2, fontFamily: 'FiraSans', fontSize: 15, lineHeight: 1, marginTop: -2.8 },
+      // A lineHeight needs a fontSize next to it: react-pdf multiplies it by 18 otherwise.
+      bulletText: { fontSize: 9, lineHeight: 1.548 },
+      paragraph: { marginBottom: 0 },
+      link: { color: INK },
+      letterBlock: { fontSize: 10, lineHeight: 1.45 },
+    },
     {
       contactSeparator: '•',
-      sectionOrder: ['summary', 'experience', 'education', 'skills', 'certificates', 'languages'],
+      sectionOrder: ['summary', 'experience', 'education', 'certificates', 'languages', 'skills'],
       entryLayout: 'stacked',
-      roleFirst: false,
-      longDates: false,
+      longDates: true,
+      dateSeparator: ' - ',
+      bulletCertificates: true,
       inlineLanguages: false,
     },
   ),
 
+  // Modern follows a Word CV layout: PT Sans, dark gray text, centered header, ruled uppercase headings,
+  // skills before experience.
   modern: createTheme(
     {
       page: {
@@ -137,7 +182,13 @@ export const THEMES: Record<TemplateId, PdfTheme> = {
       subtitle: { fontSize: 9.5, fontWeight: 400, fontStyle: 'italic', marginBottom: 2 },
       muted: { fontSize: 9.5, color: INK },
       description: { fontSize: 9.5, fontStyle: 'italic' },
-      achievementHeading: { marginTop: 1, marginBottom: 1.5 },
+      // Parts of a stacked entry
+  organization: { fontWeight: 700 },
+  school: {},
+  degree: {},
+  entryHeader: {},
+  bulletList: {},
+  achievementHeading: { marginTop: 1, marginBottom: 1.5 },
       bulletRow: { marginLeft: 6, marginBottom: 2.5 },
       paragraph: { marginBottom: 2.5 },
       link: { color: INK },
@@ -146,8 +197,9 @@ export const THEMES: Record<TemplateId, PdfTheme> = {
       contactSeparator: '•',
       sectionOrder: ['summary', 'skills', 'experience', 'education', 'certificates', 'languages'],
       entryLayout: 'inline',
-      roleFirst: true,
       longDates: true,
+      dateSeparator: ' – ',
+      bulletCertificates: false,
       inlineLanguages: true,
     },
   ),

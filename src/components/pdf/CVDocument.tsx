@@ -1,6 +1,6 @@
 import React from 'react';
 import { Document, Page, Text, View, Link } from '@react-pdf/renderer';
-import type { CoverLetter, CVData, DocumentKind, PersonalInfo } from '@/lib/types/cv';
+import type { Certificate, CoverLetter, CVData, DocumentKind, Education, PersonalInfo, WorkExperience } from '@/lib/types/cv';
 import { FONTS, type FontId } from '@/lib/fonts';
 import type { TemplateId } from '@/lib/templates';
 import {
@@ -70,57 +70,69 @@ function SectionTitle({ children, s }: { children: string; s: ThemeStyles }) {
 }
 
 interface EntryHeaderProps {
-  primary: string;
-  secondary: string;
+  title: React.ReactNode;
+  subtitle: React.ReactNode;
   dates: string;
   location?: string;
-  description?: string;
-  layout: PdfTheme['entryLayout'];
   s: ThemeStyles;
 }
 
-function EntryHeader({ primary, secondary, dates, location, description, layout, s }: EntryHeaderProps) {
-  if (layout === 'inline') {
-    // "Role  |  Company" .......... dates
-    // italic description .......... location
-    const title = [primary, secondary].filter(Boolean).join('  |  ');
-    return (
-      <>
-        <View style={s.row}>
-          <Text style={s.title}>{title}</Text>
-          {dates ? <Text style={s.muted}>{dates}</Text> : null}
-        </View>
-        {(description || location) ? (
-          <View style={s.row}>
-            <Text style={s.subtitle}>{description}</Text>
-            {location ? <Text style={s.muted}>{location}</Text> : null}
-          </View>
-        ) : null}
-      </>
-    );
-  }
-
+/** Two rows: title and dates, subtitle and location. `title` and `subtitle` are ready-made <Text> elements. */
+function EntryHeader({ title, subtitle, dates, location, s }: EntryHeaderProps) {
   return (
-    <>
+    <View style={s.entryHeader} minPresenceAhead={20}>
       <View style={s.row}>
-        <Text style={s.title}>{primary}</Text>
+        {title}
         {dates ? <Text style={s.muted}>{dates}</Text> : null}
       </View>
-      {(secondary || location) ? (
+      {subtitle || location ? (
         <View style={s.row}>
-          <Text style={s.subtitle}>{secondary}</Text>
+          {subtitle || <Text style={s.subtitle} />}
           {location ? <Text style={s.muted}>{location}</Text> : null}
         </View>
       ) : null}
-      {description ? <Text style={s.description}>{description}</Text> : null}
-    </>
+    </View>
   );
+}
+
+function jobHeading(job: WorkExperience, theme: PdfTheme) {
+  const s = theme.styles;
+  const { position, company, companyDescription: description } = job;
+
+  if (theme.entryLayout === 'inline') {
+    return {
+      title: <Text style={s.title}>{[position, company].filter(Boolean).join('  |  ')}</Text>,
+      subtitle: description ? <Text style={s.subtitle}>{description}</Text> : null,
+    };
+  }
+  return {
+    title: <Text style={s.title}>{position}</Text>,
+    subtitle: company || description ? (
+      <Text style={s.subtitle}>
+        <Text style={s.organization}>{company}</Text>
+        {company && description ? ' — ' : ''}
+        {description}
+      </Text>
+    ) : null,
+  };
+}
+
+function educationHeading(edu: Education, theme: PdfTheme) {
+  const s = theme.styles;
+
+  if (theme.entryLayout === 'inline') {
+    return { title: <Text style={s.title}>{[edu.specialization, edu.university].filter(Boolean).join('  |  ')}</Text>, subtitle: null };
+  }
+  return {
+    title: <Text style={[s.title, s.school]}>{edu.university}</Text>,
+    subtitle: edu.specialization ? <Text style={[s.subtitle, s.degree]}>{edu.specialization}</Text> : null,
+  };
 }
 
 /** Achievements are bullets; a line starting with "#" is a subheading that groups the bullets after it. */
 function Achievements({ items, s }: { items: string[]; s: ThemeStyles }) {
   return (
-    <>
+    <View style={s.bulletList}>
       {items
         .filter((a) => a.trim())
         .map((achievement, idx) => {
@@ -138,7 +150,19 @@ function Achievements({ items, s }: { items: string[]; s: ThemeStyles }) {
             </Bullet>
           );
         })}
-    </>
+    </View>
+  );
+}
+
+/** Certificate name, linked when it has a web address. */
+function CertificateText({ cert, s, bold, children }: { cert: Certificate; s: ThemeStyles; bold?: boolean; children: string }) {
+  const weight = bold ? s.bold : {};
+  return /^https?:\/\//i.test(cert.url ?? '') ? (
+    <Link src={cert.url!} style={[weight, s.link]}>
+      {children}
+    </Link>
+  ) : (
+    <Text style={weight}>{children}</Text>
   );
 }
 
@@ -196,6 +220,8 @@ export function CVDocument({ data, template, font = 'auto' }: CVDocumentProps) {
   const { personalInfo, summary, workExperience, education, skills, certificates, languages } = data;
   const fullName = getFullName(personalInfo);
   const monthStyle = theme.longDates ? 'long' : 'short';
+  const dateRange = (entry: { startDate: string; endDate: string }) =>
+    formatDateRange(entry.startDate, entry.endDate, monthStyle, theme.dateSeparator);
   const languagesText = languages.map((lang) => lang.description).filter(Boolean).join('\n');
 
   const sections: Record<SectionId, React.ReactNode> = {
@@ -211,14 +237,11 @@ export function CVDocument({ data, template, font = 'auto' }: CVDocumentProps) {
         <SectionTitle s={s}>Professional Experience</SectionTitle>
         {/* Positional keys on purpose: react-pdf's reconciler duplicates children that move, and entries can be reordered. */}
         {workExperience.map((job, index) => (
-          <View key={index} style={s.item}>
+          <View key={index} style={index === workExperience.length - 1 ? [s.item, s.lastItem] : s.item}>
             <EntryHeader
-              primary={theme.roleFirst ? job.position : job.company}
-              secondary={theme.roleFirst ? job.company : job.position}
-              dates={formatDateRange(job.startDate, job.endDate, monthStyle)}
+              {...jobHeading(job, theme)}
+              dates={dateRange(job)}
               location={job.location}
-              description={job.companyDescription}
-              layout={theme.entryLayout}
               s={s}
             />
             <Achievements items={job.achievements} s={s} />
@@ -231,13 +254,11 @@ export function CVDocument({ data, template, font = 'auto' }: CVDocumentProps) {
       <>
         <SectionTitle s={s}>Education</SectionTitle>
         {education.map((edu, index) => (
-          <View key={index} style={s.item} wrap={false}>
+          <View key={index} style={index === education.length - 1 ? [s.item, s.lastItem] : s.item} wrap={false}>
             <EntryHeader
-              primary={edu.specialization}
-              secondary={edu.university}
-              dates={formatDateRange(edu.startDate, edu.endDate, monthStyle)}
+              {...educationHeading(edu, theme)}
+              dates={dateRange(edu)}
               location={edu.location}
-              layout={theme.entryLayout}
               s={s}
             />
           </View>
@@ -255,19 +276,28 @@ export function CVDocument({ data, template, font = 'auto' }: CVDocumentProps) {
     certificates: certificates.length > 0 ? (
       <>
         <SectionTitle s={s}>Certificates</SectionTitle>
-        {certificates.map((cert, index) => (
-          <Text key={index} style={s.paragraph}>
-            {/^https?:\/\//i.test(cert.url ?? '') ? (
-              <Link src={cert.url!} style={[s.bold, s.link]}>
+        {theme.bulletCertificates ? (
+          <View style={s.bulletList}>
+            {certificates.map((cert, index) => (
+              <Bullet key={index} s={s}>
+                <CertificateText cert={cert} s={s}>
+                  {[cert.issuer, cert.name].filter(Boolean).join(': ')}
+                </CertificateText>
+                {cert.date ? `, ${cert.date.slice(0, 4)}` : ''}
+              </Bullet>
+            ))}
+          </View>
+        ) : (
+          certificates.map((cert, index) => (
+            <Text key={index} style={s.paragraph}>
+              <CertificateText cert={cert} s={s} bold>
                 {cert.name}
-              </Link>
-            ) : (
-              <Text style={s.bold}>{cert.name}</Text>
-            )}
-            {cert.issuer ? <Text>, {cert.issuer}</Text> : null}
-            {cert.date ? <Text> ({formatDate(cert.date, monthStyle)})</Text> : null}
-          </Text>
-        ))}
+              </CertificateText>
+              {cert.issuer ? <Text>, {cert.issuer}</Text> : null}
+              {cert.date ? <Text> ({formatDate(cert.date, monthStyle)})</Text> : null}
+            </Text>
+          ))
+        )}
       </>
     ) : null,
 

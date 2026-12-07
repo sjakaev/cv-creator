@@ -26,7 +26,7 @@ A **cover letter** shares the CV's header and template, so both documents read a
 
 - **Live PDF preview** — the real PDF (not an HTML imitation) re-renders as you type, debounced to stay responsive.
 - **Two PDF templates**, switchable instantly:
-  - *Classic* — centered header, underlined section titles.
+  - *Classic* — compact one-pager in Fira Sans: underlined headings, role first with `Company — description` below, certificates as a list, skills last.
   - *Modern* — PT Sans, dark-gray text, ruled headings, skills before experience, `Role | Company` entries with full month names, one-line languages.
 
   Both are single-column on purpose: one linear reading order is what ATS parsers and AI screeners extract most reliably — and a test renders every template to PDF and checks the extracted text order.
